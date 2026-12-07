@@ -1,7 +1,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CellComponent, ColumnDefinition } from 'tabulator-tables';
+import { CellComponent } from 'tabulator-tables';
 import {
   ActionConstant,
   ApplicationConstantHtml,
