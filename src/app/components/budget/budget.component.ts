@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LocalStorageConstants, UserConfig } from '../../../utils/application-constants';
+import { LocalStorageConstants, UIStrings, UserConfig } from '../../../utils/application-constants';
 import { Budget } from '../../interfaces/budget';
 import { BudgetService } from '../../services/budget/budget.service';
 import { ConfigurationService } from '../../services/configuration/configuration.service';
+import { LoaderService } from '../../services/loader/loader.service';
 import { PrintService } from '../../services/print/print.service';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
 
@@ -42,6 +43,7 @@ export class BudgetComponent implements OnInit {
     private budgetService: BudgetService,
     private configService: ConfigurationService,
     private printService: PrintService,
+    private loaderService: LoaderService,
   ) {}
 
   ngOnInit(): void {
@@ -53,10 +55,12 @@ export class BudgetComponent implements OnInit {
   }
 
   loadBudgets() {
-    this.budgetService.getBudgetByUser().subscribe((res) => {
-      this.budgets = res;
-      this.filteredBudgets = res;
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_FOOD_MENU);
+    this.budgetService.getBudgetByUser().subscribe((res: any) => {
+      this.budgets = res.data;
+      this.filteredBudgets = res.data;
       this.total = this.filteredBudgets.reduce((sum, x) => sum + (x.amount || 0), 0);
+      this.loaderService.hideLoader();
     });
   }
 

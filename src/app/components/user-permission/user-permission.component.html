@@ -19,6 +19,9 @@
         <th class="srno">Sr.No</th>
         <th class="moduleName">Module</th>
         <th class="description">Description</th>
+        @if (permissionModulePermissions?.edit && !disableUpdate) {
+          <th class="permission">All</th>
+        }
         <th class="permission">View</th>
         <th class="permission">Add</th>
         <th class="permission">Edit</th>
@@ -38,6 +41,26 @@
           <td class="srno">{{ $index + 1 }}</td>
           <td>{{ role.moduleName }}</td>
           <td>{{ role?.moduleName }}</td>
+          @if (permissionModulePermissions?.edit && !disableUpdate) {
+            <td class="permission">
+              <input
+                type="checkbox"
+                [checked]="role.view && role.add && role.edit && role.delete && role.download && role.upload && role.approve && role.reject"
+                [disabled]="!permissionModulePermissions.edit || disableUpdate"
+                (change)="
+                  role.view =
+                    role.add =
+                    role.edit =
+                    role.delete =
+                    role.download =
+                    role.upload =
+                    role.approve =
+                    role.reject =
+                      $any($event.target).checked
+                "
+              />
+            </td>
+          }
           <td class="permission">
             <input type="checkbox" [(ngModel)]="role.view" [disabled]="!permissionModulePermissions.edit || disableUpdate" />
           </td>

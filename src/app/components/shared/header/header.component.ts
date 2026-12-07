@@ -202,6 +202,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.router.navigate([NavigationURLs.CHANGE_PASSWORD]);
   }
 
+  goToOwnerProfilePage() {
+    this.router.navigate([NavigationURLs.OWNER_PROFILE]);
+  }
+
   // =========================================
   // Logout
   // =========================================

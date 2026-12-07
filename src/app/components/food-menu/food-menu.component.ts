@@ -7,7 +7,8 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
 import { FoodMenu } from '../../interfaces/food-menu';
 import { FoodMenuService } from '../../services/food-menu.service/food-menu.service';
 
-import { LocalStorageConstants } from '../../../utils/application-constants';
+import { LocalStorageConstants, UIStrings } from '../../../utils/application-constants';
+import { LoaderService } from '../../services/loader/loader.service';
 import { PrintService } from '../../services/print/print.service';
 
 @Component({
@@ -153,6 +154,7 @@ export class FoodMenuComponent implements OnInit {
   constructor(
     private foodMenuService: FoodMenuService,
     private printService: PrintService,
+    private loaderService: LoaderService,
   ) {}
 
   // =========================
@@ -196,19 +198,22 @@ export class FoodMenuComponent implements OnInit {
   // =========================
 
   loadFoodMenus(isNonVeg: boolean): void {
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_FOOD_MENU);
     this.foodMenuService.getFoodMenuByUser(isNonVeg).subscribe({
       next: (res: any) => {
-        this.foodMenus = res || [];
+        this.foodMenus = res.data || [];
 
         this.sortFoodMenus();
 
         this.filteredFoodMenus = [...this.foodMenus];
+        this.loaderService.hideLoader();
       },
 
       error: (err: Error) => {
         console.error('Failed to load food menus', err);
 
         this.toaster.showMessage('Failed to load food menu', 'error');
+        this.loaderService.hideLoader();
       },
     });
   }

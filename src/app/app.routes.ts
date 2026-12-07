@@ -7,20 +7,20 @@ import { CurrencyCoinComponent } from './components/currency-coin/currency-coin.
 import { DayComponent } from './components/day/day.component';
 import { DocumentsComponent } from './components/documents/documents.component';
 import { MyProfileComponent } from './components/my-profile/my-profile.component';
-import { RoutineComponent } from './components/routine/routine.component';
 import { SelfDataComponent } from './components/personal-plans/personal-plans.component';
+import { RoutineComponent } from './components/routine/routine.component';
 import { SettingsComponent } from './components/settings/settings.component';
 import { TransactionComponent } from './components/transaction/transaction.component';
 
-import { authGuard } from './guards/auth.guard';
-import { LoginComponent } from './components/login/login.component';
-import { SiteUnderDevelopmentComponent } from './components/shared/site-under-development/site-under-development.component';
-import { FoodMenuComponent } from './components/food-menu/food-menu.component';
-import { SignupComponent } from './components/sign-up/sign-up.component';
 import { EmailVerificationComponent } from './components/email-verification/email-verification.component';
-import { OTPVerificationComponent } from './components/otp-verification/otp-verification.component';
+import { FoodMenuComponent } from './components/food-menu/food-menu.component';
 import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
+import { LoginComponent } from './components/login/login.component';
 import { MobileMenuComponent } from './components/mobile-menu/mobile-menu.component';
+import { OTPVerificationComponent } from './components/otp-verification/otp-verification.component';
+import { SiteUnderDevelopmentComponent } from './components/shared/site-under-development/site-under-development.component';
+import { SignupComponent } from './components/sign-up/sign-up.component';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -57,6 +57,11 @@ export const routes: Routes = [
         path: RoutePath.FAMILY_GRAPH,
         title: RoutePathTitles.FAMILY_GRAPH,
         loadComponent: () => import('./components/family-graph/family-graph.component').then((m) => m.FamilyGraphComponent),
+      },
+      {
+        path: RoutePath.OWNER_PROFILE,
+        title: RoutePathTitles.OWNER_PROFILE,
+        component: MyProfileComponent,
       },
 
       // AUTHENTICATED GROUP

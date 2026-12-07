@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { DdlConfig, LocalStorageConstants } from '../../../utils/application-constants';
 import { ServiceResponse } from '../../interfaces/service-response';
+import { LoaderService } from '../loader/loader.service';
 
 @Injectable({
   providedIn: 'root',
@@ -9,12 +10,13 @@ import { ServiceResponse } from '../../interfaces/service-response';
 export class LocalStorageService {
   private currentUserSource = new BehaviorSubject<ServiceResponse | null>(null);
 
-  constructor() {}
+  constructor(private loaderService: LoaderService) {}
 
   clear(): void {
     console.log('localstorageservice 15 Clearing local storage');
 
     localStorage.clear();
+    this.loaderService.hideLoader();
   }
 
   setLoggedInUserData(user: any) {

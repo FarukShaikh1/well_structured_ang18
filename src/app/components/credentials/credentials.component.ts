@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LocalStorageConstants } from '../../../utils/application-constants';
+import { LocalStorageConstants, UIStrings } from '../../../utils/application-constants';
 import { applyPasswordPattern } from '../../../utils/password-pattern';
 import { TruncatePipe } from '../../common/truncate.pipe';
 import { Credential } from '../../interfaces/credential';
 import { ConfigurationService } from '../../services/configuration/configuration.service';
 import { CredentialService } from '../../services/credential/credential.service';
+import { LoaderService } from '../../services/loader/loader.service';
 import { PrintService } from '../../services/print/print.service';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
 @Component({
@@ -43,6 +44,7 @@ export class CredentialsComponent {
     private credentialService: CredentialService,
     private configService: ConfigurationService,
     private printService: PrintService,
+    private loaderService: LoaderService,
   ) {}
 
   ngOnInit(): void {
@@ -56,13 +58,15 @@ export class CredentialsComponent {
   }
 
   loadCredentials() {
-    this.credentialService.getCredentialByUser().subscribe((res) => {
-      res = res.map((a) => ({
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_FOOD_MENU);
+    this.credentialService.getCredentialByUser().subscribe((res: any) => {
+      res.data = res.data.map((a: any) => ({
         ...a,
         password: applyPasswordPattern(a.password ?? ''),
       }));
-      this.credentials = res;
-      this.filteredCredentials = res;
+      this.credentials = res.data;
+      this.filteredCredentials = res.data;
+      this.loaderService.hideLoader();
     });
   }
 

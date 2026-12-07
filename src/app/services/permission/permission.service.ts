@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { ModulePermission } from '../../interfaces/module-permission';
-import { UserPermission } from '../../interfaces/user-permission';
 import { LocalStorageService } from '../local-storage/local-storage.service';
 
 @Injectable({
@@ -10,9 +9,11 @@ export class PermissionService {
   constructor(private localStorageService: LocalStorageService) {}
 
   getModulePermission(moduleName: string): ModulePermission {
-    const permissions = this.localStorageService.getUserPermission() ?? [];
+    let response: any;
+    response = this.localStorageService.getUserPermission();
+    const permissions = Array.isArray(response) ? response : (response?.data ?? []);
 
-    const permission = permissions.find((x) => x.moduleName?.toLowerCase() === moduleName?.toLowerCase());
+    const permission = permissions.find((x: any) => x.moduleName?.toLowerCase() === moduleName?.toLowerCase());
 
     return {
       view: permission?.view ?? false,

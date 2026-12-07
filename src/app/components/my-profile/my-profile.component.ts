@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { PrintService } from '../../services/print/print.service';
 
 @Component({
   selector: 'app-my-profile',
@@ -10,7 +9,6 @@ import { PrintService } from '../../services/print/print.service';
   styleUrl: './my-profile.component.css',
 })
 export class MyProfileComponent {
-  constructor(private printService: PrintService) {}
   currentDate = new Date();
   experienceYears: number = new Date().getFullYear() - 2020;
   profile = {

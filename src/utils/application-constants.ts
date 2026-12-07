@@ -152,7 +152,7 @@ export const NavigationURLs = {
   CHANGE_PASSWORD: '/home/change-password',
   NAV_CHAT_PANEL: '/home/nav-chat-panel',
   EXPENSE_LIST: '/home/expenses',
-  OWNER_PROFILE: '/owner-profile',
+  OWNER_PROFILE: '/home/owner-profile',
   EXPENSE_SUMMARY_LIST: '/home/expense-summary',
   EXPENSE_BALANCE_LIST: '/home/expense-balance',
   EXPENSE_REPORT: '/home/expense-report',
@@ -413,5 +413,9 @@ export const UIStrings = {
   LOADERS: {
     LOADING_CURRENCY_DATA: 'Loading currency data...',
     LOADING_CURRENCY_SUMMARY: 'Loading currency summary...',
+    LOADING_FOOD_MENU: 'Loading data for food menu...',
+    LOADING_CREDENTIAL: 'Loading data for credentials...',
+    LOADING_DAILY_ROUTINE: 'Loading data for daily routine...',
+    LOADING_MONTHLY_BUDGET: 'Loading data for monthly budget...',
   },
 };

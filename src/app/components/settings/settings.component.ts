@@ -109,6 +109,7 @@ export class SettingsComponent {
   ) {}
 
   ngOnInit() {
+    debugger;
     this.accountModulePermissions = this.globalService.getModulePermission(ApplicationModules.ACCOUNTS);
     this.occasionTypePermissions = this.globalService.getModulePermission(ApplicationModules.OCCASION_TYPES);
     this.relationsPermissions = this.globalService.getModulePermission(ApplicationModules.RELATIONS);

@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LocalStorageConstants } from '../../../utils/application-constants';
+import { LocalStorageConstants, UIStrings } from '../../../utils/application-constants';
 import { DateUtils } from '../../../utils/date-utils';
 import { Routine } from '../../interfaces/routine';
+import { LoaderService } from '../../services/loader/loader.service';
 import { PrintService } from '../../services/print/print.service';
 import { RoutineService } from '../../services/routine/routine.service';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
@@ -34,6 +35,7 @@ export class RoutineComponent implements OnInit {
   constructor(
     private service: RoutineService,
     private printService: PrintService,
+    private loaderService: LoaderService,
   ) {}
 
   ngOnInit() {
@@ -41,10 +43,12 @@ export class RoutineComponent implements OnInit {
   }
 
   loadData() {
-    this.service.getRoutineByUser().subscribe((res) => {
-      this.routines = res;
-      this.filteredRoutines = res;
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_FOOD_MENU);
+    this.service.getRoutineByUser().subscribe((res: any) => {
+      this.routines = res.data;
+      this.filteredRoutines = res.data;
       this.filteredRoutines.forEach((r) => (r.duration = this.calculateDurationInMinutes(r.fromTime, r.toTime)));
+      this.loaderService.hideLoader();
     });
   }
 
