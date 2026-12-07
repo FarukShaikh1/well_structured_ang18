@@ -1,14 +1,14 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Network, DataSet } from 'vis-network/standalone';
+import { DataSet, Network } from 'vis-network/standalone';
 import {
-  FamilyService,
-  FamilyGraphNode,
   FamilyGraphEdge,
-  FamilyPersonSearchResult,
+  FamilyGraphNode,
   FamilyPersonRequest,
+  FamilyPersonSearchResult,
   FamilyRelationshipRequest,
+  FamilyService,
 } from '../../services/family/family.service';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
 

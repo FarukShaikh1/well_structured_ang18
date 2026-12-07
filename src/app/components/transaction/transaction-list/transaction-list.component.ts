@@ -13,8 +13,8 @@ import { TransactionService } from '../../../services/transaction/transaction.se
 
 import { TabulatorGridComponent } from '../../shared/tabulator-grid/tabulator-grid.component';
 
-import { TransactionFilter } from './../../../interfaces/transaction-filter.model';
 import { ModulePermission } from '../../../interfaces/module-permission';
+import { TransactionFilter } from './../../../interfaces/transaction-filter.model';
 
 @Component({
   selector: 'app-transaction-list',

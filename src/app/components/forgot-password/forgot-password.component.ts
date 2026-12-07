@@ -10,8 +10,8 @@ import { LocalStorageService } from '../../services/local-storage/local-storage.
 import { LogoutService } from '../../services/logout/logout.service';
 import { UserService } from '../../services/user/user.service';
 import { LoaderComponent } from '../shared/loader/loader.component';
-import { ToasterComponent } from '../shared/toaster/toaster.component';
 import { SiteUnderDevelopmentComponent } from '../shared/site-under-development/site-under-development.component';
+import { ToasterComponent } from '../shared/toaster/toaster.component';
 
 @Component({
   selector: 'app-forgot-password',

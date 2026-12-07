@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { GlobalService } from '../../services/global/global.service';
 import { NavigationURLs } from '../../../utils/application-constants';
+import { GlobalService } from '../../services/global/global.service';
 
 @Component({
   selector: 'app-logout',

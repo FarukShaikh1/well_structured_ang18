@@ -10,19 +10,19 @@ import {
   Messages,
   NavigationURLs,
 } from '../../../utils/application-constants';
+import { ModulePermission } from '../../interfaces/module-permission';
 import { CacheService } from '../../services/cache/cache.service';
 import { GlobalService } from '../../services/global/global.service';
 import { LoaderService } from '../../services/loader/loader.service';
 import { UserService } from '../../services/user/user.service';
 import { DayDetailsComponent } from '../day-details/day-details.component';
+import { SettingsComponent } from '../settings/settings.component';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog.component';
 import { TabulatorGridComponent } from '../shared/tabulator-grid/tabulator-grid.component';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
 import { UserDetailsComponent } from '../user-details/user-details.component';
-import { UserRegistrationApprovalComponent } from '../user-registration-approval/user-registration-approval.component';
 import { UserPermissionComponent } from '../user-permission/user-permission.component';
-import { SettingsComponent } from '../settings/settings.component';
-import { ModulePermission } from '../../interfaces/module-permission';
+import { UserRegistrationApprovalComponent } from '../user-registration-approval/user-registration-approval.component';
 
 @Component({
   selector: 'app-user-list',

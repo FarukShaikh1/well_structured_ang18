@@ -13,6 +13,7 @@ import {
   UIStrings,
 } from '../../../utils/application-constants';
 import { TruncatePipe } from '../../common/truncate.pipe';
+import { ModulePermission } from '../../interfaces/module-permission';
 import { AssetService } from '../../services/asset/asset.service';
 import { CacheService } from '../../services/cache/cache.service';
 import { CurrencyCoinService } from '../../services/currency-coin/currency-coin.service';
@@ -24,7 +25,6 @@ import { MyProfileComponent } from '../my-profile/my-profile.component';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog.component';
 import { PrintColumnDefinition, TabulatorGridComponent } from '../shared/tabulator-grid/tabulator-grid.component';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
-import { ModulePermission } from '../../interfaces/module-permission';
 
 @Component({
   selector: 'app-currency-coin',

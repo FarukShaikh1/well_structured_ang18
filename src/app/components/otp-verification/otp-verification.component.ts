@@ -11,8 +11,8 @@ import { GlobalService } from '../../services/global/global.service';
 import { LoaderService } from '../../services/loader/loader.service';
 import { LocalStorageService } from '../../services/local-storage/local-storage.service';
 import { OtpService } from '../../services/otp/otp.service';
-import { ToasterComponent } from '../shared/toaster/toaster.component';
 import { UserService } from '../../services/user/user.service';
+import { ToasterComponent } from '../shared/toaster/toaster.component';
 
 @Component({
   selector: 'app-otp-verification',

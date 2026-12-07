@@ -1,7 +1,7 @@
+import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CellComponent, ColumnDefinition, TabulatorFull } from 'tabulator-tables';
-import { CommonModule } from '@angular/common';
 import { GridLoaderComponent } from '../grid-loader/grid-loader.component';
 
 @Component({

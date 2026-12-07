@@ -1,7 +1,7 @@
+import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LoaderService, LoaderState } from '../../../services/loader/loader.service';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-loader',

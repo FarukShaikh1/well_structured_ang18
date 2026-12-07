@@ -1,10 +1,9 @@
-import { Component, booleanAttribute, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, NgForm } from '@angular/forms';
-import { Router } from '@angular/router';
-import { UserServiceService } from '../../services/user/user-service.service';
 import { HttpClient } from '@angular/common/http';
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { GlobalService } from '../../services/global/global.service';
-import { ReactiveFormsModule } from '@angular/forms';
+import { UserService } from '../../services/user/user.service';
 
 @Component({
   selector: 'app-profile',
@@ -23,7 +22,7 @@ export class ProfileComponent {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private userService: UserServiceService,
+    private userService: UserService,
     private http: HttpClient,
     public globalService: GlobalService,
   ) {

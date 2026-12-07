@@ -1,15 +1,15 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ColumnDefinition } from 'tabulator-tables';
 
-import { ToasterComponent } from '../shared/toaster/toaster.component';
-import { TabulatorGridComponent } from '../shared/tabulator-grid/tabulator-grid.component';
-import { RegistrationService } from '../../services/registration/registration.service';
-import { UserRegistration } from '../../interfaces/user-registration';
 import { ApplicationTableConstants, NavigationURLs } from '../../../utils/application-constants';
+import { UserRegistration } from '../../interfaces/user-registration';
+import { RegistrationService } from '../../services/registration/registration.service';
 import { DayDetailsComponent } from '../day-details/day-details.component';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog.component';
+import { TabulatorGridComponent } from '../shared/tabulator-grid/tabulator-grid.component';
+import { ToasterComponent } from '../shared/toaster/toaster.component';
 import { UserDetailsComponent } from '../user-details/user-details.component';
 @Component({
   selector: 'app-user-registration-approval',

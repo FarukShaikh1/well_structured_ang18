@@ -1,11 +1,11 @@
-import { Component, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { ToasterComponent } from '../shared/toaster/toaster.component';
 import { UserRegistration } from '../../interfaces/user-registration';
 import { RegistrationService } from '../../services/registration/registration.service';
+import { ToasterComponent } from '../shared/toaster/toaster.component';
 
 @Component({
   selector: 'app-sign-up',

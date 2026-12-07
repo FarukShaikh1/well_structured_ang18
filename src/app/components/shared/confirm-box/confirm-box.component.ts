@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, AfterViewInit, ElementRef } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'app-confirm-box',

@@ -5,8 +5,8 @@ import { Router } from '@angular/router';
 import { NavigationURLs, RoutePathTitles } from '../../../utils/application-constants';
 
 import { ModuleResponse } from '../../interfaces/module-response';
-import { LocalStorageService } from '../../services/local-storage/local-storage.service';
 import { GlobalService } from '../../services/global/global.service';
+import { LocalStorageService } from '../../services/local-storage/local-storage.service';
 
 @Component({
   selector: 'app-mobile-menu',

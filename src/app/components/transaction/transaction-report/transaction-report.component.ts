@@ -7,9 +7,9 @@ import { ApplicationConstants, ApplicationTableConstants, NavigationURLs } from 
 import { ExpenseFilterRequest } from '../../../interfaces/expense-filter-request';
 
 import { CacheService } from '../../../services/cache/cache.service';
+import { GlobalService } from '../../../services/global/global.service';
 import { LoaderService } from '../../../services/loader/loader.service';
 import { TransactionService } from '../../../services/transaction/transaction.service';
-import { GlobalService } from '../../../services/global/global.service';
 
 import { TabulatorGridComponent } from '../../shared/tabulator-grid/tabulator-grid.component';
 

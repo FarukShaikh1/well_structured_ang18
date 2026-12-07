@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, Renderer2, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, Renderer2 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ApplicationModules } from '../../../utils/application-constants';
 import { SafeUrlPipe } from '../../common/safe-url.pipe';
 import { DocumentItem } from '../../interfaces/document-item';
 import { DocumentRequest } from '../../interfaces/document-request';
 import { DocumentService } from '../../services/document/document.service';
-import { ApplicationModules } from '../../../utils/application-constants';
 import { GlobalService } from '../../services/global/global.service';
 
 @Component({

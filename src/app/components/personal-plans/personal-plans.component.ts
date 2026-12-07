@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 
-import { BudgetComponent } from '../budget/budget.component';
-import { RoutineComponent } from '../routine/routine.component';
-import { CredentialsComponent } from '../credentials/credentials.component';
-import { FoodMenuComponent } from '../food-menu/food-menu.component';
 import { ApplicationModules } from '../../../utils/application-constants';
 import { GlobalService } from '../../services/global/global.service';
+import { BudgetComponent } from '../budget/budget.component';
+import { CredentialsComponent } from '../credentials/credentials.component';
+import { FoodMenuComponent } from '../food-menu/food-menu.component';
+import { RoutineComponent } from '../routine/routine.component';
 
 @Component({
   selector: 'app-personal-plans',

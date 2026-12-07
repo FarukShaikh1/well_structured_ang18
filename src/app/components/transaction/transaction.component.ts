@@ -3,14 +3,7 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/co
 
 import flatpickr from 'flatpickr';
 
-import {
-  ActionConstant,
-  ApplicationConstants,
-  ApplicationModules,
-  LocalStorageConstants,
-  NavigationURLs,
-  TransactionTabs,
-} from '../../../utils/application-constants';
+import { ApplicationConstants, ApplicationModules, NavigationURLs, TransactionTabs } from '../../../utils/application-constants';
 
 import { DateUtils } from '../../../utils/date-utils';
 
@@ -19,16 +12,16 @@ import { GlobalService } from '../../services/global/global.service';
 import { LoaderService } from '../../services/loader/loader.service';
 import { TransactionService } from '../../services/transaction/transaction.service';
 
+import { BudgetComponent } from '../budget/budget.component';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog.component';
 import { TransactionDetailsComponent } from './transaction-details/transaction-details.component';
-import { BudgetComponent } from '../budget/budget.component';
 
-import { TransactionListComponent } from './transaction-list/transaction-list.component';
-import { TransactionSummaryComponent } from './transaction-summary/transaction-summary.component';
-import { TransactionBalanceComponent } from './transaction-balance/transaction-balance.component';
-import { TransactionReportComponent } from './transaction-report/transaction-report.component';
 import { CategoryWiseReportComponent } from './category-wise-report/category-wise-report.component';
 import { EmergencyReturnReportComponent } from './emergency-return-report/emergency-return-report.component';
+import { TransactionBalanceComponent } from './transaction-balance/transaction-balance.component';
+import { TransactionListComponent } from './transaction-list/transaction-list.component';
+import { TransactionReportComponent } from './transaction-report/transaction-report.component';
+import { TransactionSummaryComponent } from './transaction-summary/transaction-summary.component';
 
 import { TransactionFilter } from './../../interfaces/transaction-filter.model';
 

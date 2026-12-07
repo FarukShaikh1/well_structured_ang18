@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { LocalStorageConstants } from '../../../utils/application-constants';
 import { DateUtils } from '../../../utils/date-utils';
 import { Routine } from '../../interfaces/routine';
+import { PrintService } from '../../services/print/print.service';
 import { RoutineService } from '../../services/routine/routine.service';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
-import { LocalStorageConstants } from '../../../utils/application-constants';
-import { PrintService } from '../../services/print/print.service';
 
 @Component({
   selector: 'app-routine',

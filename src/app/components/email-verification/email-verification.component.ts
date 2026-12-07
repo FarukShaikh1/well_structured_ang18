@@ -1,12 +1,12 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ToasterComponent } from '../shared/toaster/toaster.component';
-import { RegistrationService } from '../../services/registration/registration.service';
 import { VerifyEmailRequest } from '../../interfaces/email-verification';
 import { LogoutService } from '../../services/logout/logout.service';
+import { RegistrationService } from '../../services/registration/registration.service';
+import { ToasterComponent } from '../shared/toaster/toaster.component';
 
 @Component({
   selector: 'app-email-verification',

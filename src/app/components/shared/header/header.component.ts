@@ -2,10 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { formatDistanceToNow } from 'date-fns';
-import { GlobalService } from '../../../services/global/global.service';
-import { LocalStorageService } from '../../../services/local-storage/local-storage.service';
-import { LogoutService } from '../../../services/logout/logout.service';
-import { NotificationService } from '../../../services/notification/notification.service';
 import {
   ActionConstant,
   ApplicationConstants,
@@ -14,8 +10,11 @@ import {
   NavigationURLs,
   RoutePathTitles,
 } from '../../../../utils/application-constants';
-import { ModuleResponse } from '../../../interfaces/module-response';
 import { SystemNotifications } from '../../../interfaces/system-notifications';
+import { GlobalService } from '../../../services/global/global.service';
+import { LocalStorageService } from '../../../services/local-storage/local-storage.service';
+import { LogoutService } from '../../../services/logout/logout.service';
+import { NotificationService } from '../../../services/notification/notification.service';
 import { ConfirmBoxComponent } from '../confirm-box/confirm-box.component';
 
 @Component({

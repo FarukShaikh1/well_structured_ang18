@@ -1,6 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
-import { GlobalService } from '../../services/global/global.service';
 import { HttpClient } from '@angular/common/http';
+import { Component } from '@angular/core';
+import { GlobalService } from '../../services/global/global.service';
 import { RoleService } from '../../services/role/role.service';
 
 interface TreeNode {
