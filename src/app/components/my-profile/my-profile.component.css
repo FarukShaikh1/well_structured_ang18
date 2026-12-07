@@ -1,4 +1,3 @@
-/* Use your theme variables (from global style.css) */
 :host {
   display: block;
   padding: 18px;
@@ -39,7 +38,9 @@
 }
 
 /* Contact line */
-.contact-row { margin-top: 6px; }
+.contact-row {
+  margin-top: 6px;
+}
 
 /* thin divider */
 .divider {
@@ -141,13 +142,15 @@
   flex-wrap: wrap;
 }
 
-.company, .project-title {
+.company,
+.project-title {
   font-weight: 700;
   color: var(--theme-heading-color);
   font-size: 15px;
 }
 
-.meta, .project-meta {
+.meta,
+.project-meta {
   font-size: 13px;
   color: var(--theme-text);
   opacity: 0.75;
@@ -170,7 +173,9 @@
 }
 
 /* Education */
-.section-education ul { margin-left: 18px; }
+.section-education ul {
+  margin-left: 18px;
+}
 
 .contact-links {
   display: flex;
@@ -193,13 +198,301 @@
 
 /* Responsive adjustments */
 @media (max-width: 900px) {
-  .skill-row { grid-template-columns: 180px 1fr; }
+  .skill-row {
+    grid-template-columns: 180px 1fr;
+  }
 }
 
 @media (max-width: 640px) {
-  .name-row { flex-direction: column; align-items: flex-start; }
-  .title-block .main-title { text-align: left; }
-  .skill-row { grid-template-columns: 1fr; }
-  .skill-label { margin-bottom: 4px; }
-  .resume-header, .section { padding-left: 6px; padding-right: 6px; }
+  .name-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .title-block .main-title {
+    text-align: left;
+  }
+  .skill-row {
+    grid-template-columns: 1fr;
+  }
+  .skill-label {
+    margin-bottom: 4px;
+  }
+  .resume-header,
+  .section {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+/* =========================================
+   PROFESSIONAL PORTFOLIO - PRINT STYLES
+========================================= */
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 13mm;
+}
+
+@media print {
+  :host {
+    display: block;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #202938 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 10pt !important;
+    line-height: 1.4 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #profile-print {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: #ffffff !important;
+    color: #202938 !important;
+  }
+
+  .print-hide,
+  .grid-actions {
+    display: none !important;
+  }
+
+  /* Header */
+  .resume-header {
+    padding: 0 0 10px 0 !important;
+    border-bottom: 2px solid #1e3a5f;
+  }
+
+  .name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .name {
+    font-size: 25pt !important;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #172c4d !important;
+  }
+
+  .title-block .main-title {
+    font-size: 11pt !important;
+    font-weight: 300;
+    color: #315b8a !important;
+  }
+
+  /* Contact information */
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 14px;
+    margin-top: 9px;
+  }
+
+  .contact-item {
+    font-size: 8.5pt !important;
+    color: #334155 !important;
+    text-decoration: none !important;
+  }
+
+  .contact-item img {
+    width: 13px !important;
+    height: 13px !important;
+    vertical-align: middle;
+  }
+
+  /* Section headings */
+  .section {
+    margin-bottom: 10px !important;
+    padding: 3px 0 !important;
+  }
+
+  .section-heading {
+    font-size: 10.5pt !important;
+    font-weight: 800;
+    color: #1e4976 !important;
+    letter-spacing: 0.7px;
+    padding-bottom: 4px;
+    margin: 0 0 6px 0;
+    border-bottom: 1px solid #cbd5e1;
+  }
+
+  .section-paragraph {
+    font-size: 9.5pt !important;
+    line-height: 1.5;
+    color: #334155 !important;
+    opacity: 1 !important;
+  }
+
+  /* Skills */
+  .skills-table {
+    display: grid;
+    gap: 4px 12px;
+  }
+
+  .skill-row {
+    display: grid;
+    grid-template-columns: 155px 1fr;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .skill-label {
+    font-size: 9pt !important;
+    color: #172c4d !important;
+  }
+
+  .skill-value {
+    font-size: 9pt !important;
+    color: #334155 !important;
+    opacity: 1 !important;
+  }
+
+  /* Lists */
+  .bulleted-list {
+    margin: 4px 0 0 15px !important;
+    padding: 0 !important;
+  }
+
+  .bulleted-list li {
+    font-size: 9pt !important;
+    line-height: 1.4;
+    margin-bottom: 3px !important;
+    padding-left: 10px;
+    color: #334155 !important;
+    opacity: 1 !important;
+  }
+
+  .bulleted-list li::before {
+    background: #315b8a !important;
+    width: 5px;
+    height: 5px;
+    top: 5px;
+  }
+
+  /* Experience and projects */
+  .experience,
+  .project {
+    margin-bottom: 9px;
+    padding-bottom: 4px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .exp-top,
+  .project-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .company,
+  .project-title {
+    font-size: 10pt !important;
+    font-weight: 700;
+    color: #172c4d !important;
+  }
+
+  .meta,
+  .project-meta {
+    font-size: 8.5pt !important;
+    color: #64748b !important;
+    opacity: 1 !important;
+  }
+
+  .project-tech {
+    font-size: 8.5pt !important;
+    color: #315b8a !important;
+    opacity: 1 !important;
+    margin-top: 2px;
+  }
+
+  .additional .subheading {
+    font-size: 9.5pt !important;
+    color: #172c4d !important;
+  }
+
+  /* Divider */
+  .divider {
+    height: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 7px 0 !important;
+    background: transparent;
+  }
+
+  /* Education */
+  .section-education {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Avoid awkward breaks */
+  .section-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .skill-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Links */
+  a {
+    color: #334155 !important;
+    text-decoration: none !important;
+  }
+}
+
+.resume-declaration {
+  margin-top: 30px;
+  padding-top: 15px;
+  border-top: 1px solid #dbe2ea;
+  color: #334155;
+  font-size: 12px;
+}
+
+.resume-declaration h3 {
+  color: #1e3a5f;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.resume-declaration p {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.declaration-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 30px;
+}
+
+.declaration-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.declaration-signature strong {
+  color: #1e3a5f;
+  font-size: 14px;
+}
+
+.declaration-signature span {
+  font-size: 11px;
+  color: #64748b;
 }

@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { PrintService } from '../../services/print/print.service';
 
 @Component({
   selector: 'app-my-profile',
@@ -9,6 +10,8 @@ import { Component } from '@angular/core';
   styleUrl: './my-profile.component.css',
 })
 export class MyProfileComponent {
+  constructor(private printService: PrintService) {}
+  currentDate = new Date();
   experienceYears: number = new Date().getFullYear() - 2020;
   profile = {
     name: 'FARUK SHAIKH',
@@ -66,7 +69,7 @@ export class MyProfileComponent {
         company: 'Aloha Technology Pvt. Ltd.',
         role: 'Software Developer',
         duration: 'Jan 2020 – Jul 2023',
-        location: 'Pune',
+        location: 'Pune (Maharashtra)',
         bullets: [
           'Designed and built 10+ enterprise modules for Payroll, Client Management, HR & Onboarding.',
           'Built robust UI & backend components with ASP.NET MVC, SQL Server, Telerik controls.',
@@ -118,6 +121,7 @@ export class MyProfileComponent {
       },
     ],
     additionalProjects: [
+      'Finbrain – A banking operations platform that manages customer leads and streamlines the process of converting prospective leads into permanent customers.',
       'Shikshadaan – mentorship platform with SignalR chat, Zoom and Azure Blob.',
       'InCorp Group’s CMS – corporate client profiles & compliance workflows.',
       'PayrollCRM – automated salary processing & reporting.',
@@ -130,4 +134,11 @@ export class MyProfileComponent {
       // 'S.S.C. Maharashtra State Board - 2012 | 74.18%',
     ],
   };
+
+  // printProfile(): void {
+  //   this.printService.printElement('profile-print');
+  // }
+  printProfile(): void {
+    window.print();
+  }
 }
