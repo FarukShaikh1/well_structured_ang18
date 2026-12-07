@@ -2,13 +2,13 @@ import { CommonModule } from '@angular/common';
 import { Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LocalStorageConstants } from '../../../utils/application-constants';
+import { applyPasswordPattern } from '../../../utils/password-pattern';
+import { TruncatePipe } from '../../common/truncate.pipe';
 import { Credential } from '../../interfaces/credential';
 import { ConfigurationService } from '../../services/configuration/configuration.service';
 import { CredentialService } from '../../services/credential/credential.service';
-import { ToasterComponent } from '../shared/toaster/toaster.component';
-import { TruncatePipe } from '../../common/truncate.pipe';
-import { applyPasswordPattern } from '../../../utils/password-pattern';
 import { PrintService } from '../../services/print/print.service';
+import { ToasterComponent } from '../shared/toaster/toaster.component';
 @Component({
   selector: 'app-credentials',
   standalone: true,

@@ -1,12 +1,12 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import { Budget } from '../../interfaces/budget';
-import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { LocalStorageConstants, UserConfig } from '../../../utils/application-constants';
+import { Budget } from '../../interfaces/budget';
 import { BudgetService } from '../../services/budget/budget.service';
 import { ConfigurationService } from '../../services/configuration/configuration.service';
-import { LocalStorageConstants, UserConfig } from '../../../utils/application-constants';
-import { ToasterComponent } from '../shared/toaster/toaster.component';
 import { PrintService } from '../../services/print/print.service';
+import { ToasterComponent } from '../shared/toaster/toaster.component';
 
 @Component({
   selector: 'app-budget',

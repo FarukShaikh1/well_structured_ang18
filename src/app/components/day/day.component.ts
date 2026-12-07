@@ -11,6 +11,8 @@ import {
   NavigationURLs,
 } from '../../../utils/application-constants';
 import { DateUtils } from '../../../utils/date-utils';
+import { ModulePermission } from '../../interfaces/module-permission';
+import { AssetService } from '../../services/asset/asset.service';
 import { CacheService } from '../../services/cache/cache.service';
 import { ConfigurationService } from '../../services/configuration/configuration.service';
 import { DayService } from '../../services/day/day.service';
@@ -21,8 +23,6 @@ import { DayDetailsComponent } from '../day-details/day-details.component';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog.component';
 import { PrintColumnDefinition, TabulatorGridComponent } from '../shared/tabulator-grid/tabulator-grid.component';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
-import { AssetService } from '../../services/asset/asset.service';
-import { ModulePermission } from '../../interfaces/module-permission';
 
 export interface Task {
   name: string;
