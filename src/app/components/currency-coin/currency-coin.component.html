@@ -174,7 +174,7 @@
           [filterColumns]="summaryTableColumnConfig"
           [allowCSVExport]="allowCSVExport"
           [allowPrint]="allowPrint"
-          [allowAdd]="allowAdd"
+          [allowAdd]="currencyPermissions.add"
           (addClicked)="currencyCoinDetails('')"
           [allowRefresh]="allowRefresh"
           (refreshClicked)="reloadData()"

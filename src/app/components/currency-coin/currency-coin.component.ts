@@ -81,6 +81,17 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
   assetId: string = '';
   fullscreenImage: string = '';
 
+  currencyPermissions: ModulePermission = {
+    view: false,
+    add: false,
+    edit: false,
+    delete: false,
+    download: false,
+    upload: false,
+    approve: false,
+    reject: false,
+  };
+
   /* =========================================================
      TABLE DATA
      ========================================================= */
@@ -156,6 +167,7 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
      ========================================================= */
   async ngOnInit() {
     this.loaderService.showLoader(UIStrings.LOADERS.LOADING_CURRENCY_DATA);
+    this.currencyPermissions = this.globalService.getModulePermission(ApplicationModules.COIN_NOTE_COLLECTION);
     this.columnConfiguration();
 
     this.typeList = this.localStorageService.getCommonListItems(DdlConfig.COIN_TYPES);
