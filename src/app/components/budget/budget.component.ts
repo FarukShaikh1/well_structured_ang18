@@ -64,6 +64,7 @@ export class BudgetComponent implements OnInit {
     if (cachedData) {
       this.budgets = cachedData;
       this.filteredBudgets = cachedData;
+      this.total = this.filteredBudgets.reduce((sum, x) => sum + (x.amount || 0), 0);
       this.loaderService.hideLoader();
       return;
     }
