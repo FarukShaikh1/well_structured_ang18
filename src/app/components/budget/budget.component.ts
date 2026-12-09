@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LocalStorageConstants, UIStrings, UserConfig } from '../../../utils/application-constants';
+import { DdlConfig, LocalStorageConstants, NavigationURLs, UIStrings, UserConfig } from '../../../utils/application-constants';
 import { Budget } from '../../interfaces/budget';
 import { BudgetService } from '../../services/budget/budget.service';
+import { CacheService } from '../../services/cache/cache.service';
 import { ConfigurationService } from '../../services/configuration/configuration.service';
 import { LoaderService } from '../../services/loader/loader.service';
 import { PrintService } from '../../services/print/print.service';
@@ -38,12 +39,15 @@ export class BudgetComponent implements OnInit {
   selectedId: string = '';
   searchText: string = '';
   total: number = 0;
+  private cacheKey = NavigationURLs.BUDGET;
+  private cacheKeyCategory = DdlConfig.TRANSACTION_CATEGORY;
 
   constructor(
     private budgetService: BudgetService,
     private configService: ConfigurationService,
     private printService: PrintService,
     private loaderService: LoaderService,
+    private cacheService: CacheService,
   ) {}
 
   ngOnInit(): void {
@@ -55,18 +59,38 @@ export class BudgetComponent implements OnInit {
   }
 
   loadBudgets() {
-    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_FOOD_MENU);
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_BUDGET);
+    const cachedData = this.cacheService.get<any[]>(this.cacheKey);
+    if (cachedData) {
+      this.budgets = cachedData;
+      this.filteredBudgets = cachedData;
+      this.loaderService.hideLoader();
+      return;
+    }
+
     this.budgetService.getBudgetByUser().subscribe((res: any) => {
       this.budgets = res.data;
       this.filteredBudgets = res.data;
       this.total = this.filteredBudgets.reduce((sum, x) => sum + (x.amount || 0), 0);
       this.loaderService.hideLoader();
+      this.cacheService.set(this.cacheKey, res.data);
+      this.loaderService.hideLoader();
     });
   }
 
   loadCategories() {
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_BUDGET);
+    const cachedData = this.cacheService.get<any[]>(this.cacheKeyCategory);
+    if (cachedData) {
+      this.categories = cachedData;
+      this.loaderService.hideLoader();
+      return;
+    }
+
     this.configService.getActiveConfigList(this.userId, UserConfig.TRANSACTION_CATEGORY).subscribe((res: any) => {
       this.categories = res?.data;
+      this.cacheService.set(this.cacheKeyCategory, res.data);
+      this.loaderService.hideLoader();
     });
   }
 

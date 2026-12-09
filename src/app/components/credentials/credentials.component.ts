@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LocalStorageConstants, UIStrings } from '../../../utils/application-constants';
+import { LocalStorageConstants, NavigationURLs, UIStrings } from '../../../utils/application-constants';
 import { applyPasswordPattern } from '../../../utils/password-pattern';
 import { TruncatePipe } from '../../common/truncate.pipe';
 import { Credential } from '../../interfaces/credential';
+import { CacheService } from '../../services/cache/cache.service';
 import { ConfigurationService } from '../../services/configuration/configuration.service';
 import { CredentialService } from '../../services/credential/credential.service';
 import { LoaderService } from '../../services/loader/loader.service';
@@ -39,12 +40,14 @@ export class CredentialsComponent {
 
   selectedId: string = '';
   searchText: string = '';
+  private cacheKey = NavigationURLs.CREDENTIALS;
 
   constructor(
     private credentialService: CredentialService,
     private configService: ConfigurationService,
     private printService: PrintService,
     private loaderService: LoaderService,
+    private cacheService: CacheService,
   ) {}
 
   ngOnInit(): void {
@@ -58,7 +61,15 @@ export class CredentialsComponent {
   }
 
   loadCredentials() {
-    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_FOOD_MENU);
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_CREDENTIAL);
+    const cachedData = this.cacheService.get<any[]>(this.cacheKey);
+    if (cachedData) {
+      this.credentials = cachedData;
+      this.filteredCredentials = cachedData;
+      this.loaderService.hideLoader();
+      return;
+    }
+
     this.credentialService.getCredentialByUser().subscribe((res: any) => {
       res.data = res.data.map((a: any) => ({
         ...a,
@@ -66,6 +77,8 @@ export class CredentialsComponent {
       }));
       this.credentials = res.data;
       this.filteredCredentials = res.data;
+      this.loaderService.hideLoader();
+      this.cacheService.set(this.cacheKey, res.data);
       this.loaderService.hideLoader();
     });
   }

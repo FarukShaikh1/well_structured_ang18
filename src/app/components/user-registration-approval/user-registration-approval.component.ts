@@ -53,8 +53,6 @@ export class UserRegistrationApprovalComponent implements OnInit {
   // =========================================================  // LOAD PENDING tableData  // =========================================================
 
   loadRegistrations(): void {
-    debugger;
-
     this.isLoading = true;
     this.registrationService.getPendingRegistrations().subscribe({
       next: (res: any) => {

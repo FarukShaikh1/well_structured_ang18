@@ -65,7 +65,6 @@ export class UserPermissionComponent implements OnInit {
   }
 
   getUserList() {
-    debugger;
     this.userService.getUserList().subscribe({
       next: (result: any) => {
         this.userList = result.data;

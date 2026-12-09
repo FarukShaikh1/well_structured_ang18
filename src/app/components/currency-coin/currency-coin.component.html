@@ -1,6 +1,6 @@
 <div class="main-body">
   <div class="app-tabs-container">
-    <div class="app-tabs">
+    <div class="app-tabs print-hide">
       <!-- Gallery -->
       <button type="button" class="app-tab" [class.active]="viewMode === 'gallery'" (click)="setView('gallery')">
         <i class="bi bi-images"></i>
@@ -61,7 +61,17 @@
       </button>
 
       <!-- Mobile item count -->
-      <div class="app-tab-count d-md-none">{{ filteredCoinList.length }} items found</div>
+      <div class="app-tab-count d-md-none d-flex">
+        @if (currencyPermissions.add && viewMode === 'gallery') {
+          <button type="button" class="grid-action-btn" title="Add" (click)="currencyCoinDetails('')">
+            <i class="fa fa-plus"></i>
+            <span>Add</span>
+          </button>
+        }
+        <button type="button" class="grid-action-btn" title="Add">
+          <span>{{ filteredCoinList.length }} items found</span>
+        </button>
+      </div>
     </div>
 
     <div class="row pb-2" *ngIf="viewMode === 'gallery'">
@@ -133,7 +143,15 @@
 
       <!-- Count -->
       <div class="col-4 col-sm-4 col-md-4 col-lg-4 d-md-inline-flex d-none align-items-end justify-content-end">
-        <div class="btn btn-primary">{{ filteredCoinList.length }} items found</div>
+        <button type="button" class="grid-action-btn" title="Add">
+          <span>{{ filteredCoinList.length }} items found</span>
+        </button>
+        @if (currencyPermissions.add && viewMode === 'gallery') {
+          <button type="button" class="grid-action-btn" title="Add" (click)="currencyCoinDetails('')">
+            <i class="fa fa-plus"></i>
+            <span>Add</span>
+          </button>
+        }
       </div>
     </div>
 
@@ -150,7 +168,7 @@
           [filterColumns]="filterColumns"
           [allowCSVExport]="allowCSVExport"
           [allowPrint]="allowPrint"
-          [allowAdd]="allowAdd"
+          [allowAdd]="currencyPermissions.add"
           (addClicked)="currencyCoinDetails('')"
           [allowRefresh]="allowRefresh"
           (refreshClicked)="reloadData()"
@@ -174,7 +192,6 @@
           [filterColumns]="summaryTableColumnConfig"
           [allowCSVExport]="allowCSVExport"
           [allowPrint]="allowPrint"
-          [allowAdd]="currencyPermissions.add"
           (addClicked)="currencyCoinDetails('')"
           [allowRefresh]="allowRefresh"
           (refreshClicked)="reloadData()"

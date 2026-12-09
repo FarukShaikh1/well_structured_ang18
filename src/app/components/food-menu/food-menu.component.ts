@@ -7,7 +7,8 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
 import { FoodMenu } from '../../interfaces/food-menu';
 import { FoodMenuService } from '../../services/food-menu.service/food-menu.service';
 
-import { LocalStorageConstants, UIStrings } from '../../../utils/application-constants';
+import { LocalStorageConstants, NavigationURLs, UIStrings } from '../../../utils/application-constants';
+import { CacheService } from '../../services/cache/cache.service';
 import { LoaderService } from '../../services/loader/loader.service';
 import { PrintService } from '../../services/print/print.service';
 
@@ -31,6 +32,8 @@ export class FoodMenuComponent implements OnInit {
   filteredFoodMenus: FoodMenu[] = [];
   selectedPrintSection: string | null = null;
   isNonVeg: boolean = false;
+  private cacheKey = NavigationURLs.FOOD_MENU;
+
   printFoodMenu(): void {
     this.printService.printElement('food-menu-print');
   }
@@ -155,6 +158,7 @@ export class FoodMenuComponent implements OnInit {
     private foodMenuService: FoodMenuService,
     private printService: PrintService,
     private loaderService: LoaderService,
+    private cacheService: CacheService,
   ) {}
 
   // =========================
@@ -199,6 +203,14 @@ export class FoodMenuComponent implements OnInit {
 
   loadFoodMenus(isNonVeg: boolean): void {
     this.loaderService.showLoader(UIStrings.LOADERS.LOADING_FOOD_MENU);
+    const cachedData = this.cacheService.get<any[]>(this.cacheKey);
+    if (cachedData) {
+      this.foodMenus = cachedData;
+      this.filteredFoodMenus = cachedData;
+      this.loaderService.hideLoader();
+      return;
+    }
+
     this.foodMenuService.getFoodMenuByUser(isNonVeg).subscribe({
       next: (res: any) => {
         this.foodMenus = res.data || [];
@@ -206,6 +218,8 @@ export class FoodMenuComponent implements OnInit {
         this.sortFoodMenus();
 
         this.filteredFoodMenus = [...this.foodMenus];
+        this.loaderService.hideLoader();
+        this.cacheService.set(this.cacheKey, res.data);
         this.loaderService.hideLoader();
       },
 

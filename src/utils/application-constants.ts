@@ -343,7 +343,7 @@ export const Messages = {
 export const ApplicationModules = {
   EXPENSES: 'Expenses',
   DAY: 'Occasions',
-  COIN_NOTE_COLLECTION: 'Coin Note Collection',
+  COIN_NOTE_COLLECTION: 'Coins/Notes',
   USERS: 'Users',
   DOCUMENT: 'Documents',
   USER_PERMISSIONS: 'userPermissions',
@@ -414,6 +414,7 @@ export const UIStrings = {
     LOADING_CURRENCY_DATA: 'Loading currency data...',
     LOADING_CURRENCY_SUMMARY: 'Loading currency summary...',
     LOADING_FOOD_MENU: 'Loading data for food menu...',
+    LOADING_BUDGET: 'Loading data for monthly budget...',
     LOADING_CREDENTIAL: 'Loading data for credentials...',
     LOADING_DAILY_ROUTINE: 'Loading data for daily routine...',
     LOADING_MONTHLY_BUDGET: 'Loading data for monthly budget...',

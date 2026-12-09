@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnInit, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, Renderer2, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import Cropper from 'cropperjs';
+import { finalize, switchMap } from 'rxjs';
+
 import { API_URL } from '../../../utils/api-url';
 import { ActionConstant, ApplicationModules, DdlConfig, NavigationURLs } from '../../../utils/application-constants';
 import { CoinNoteCollectionRequest } from '../../interfaces/coin-note-collection-request';
@@ -19,49 +21,50 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   templateUrl: './currency-coin-details.component.html',
   styleUrls: ['./currency-coin-details.component.scss'],
 })
-export class CurrencyCoinDetailsComponent implements OnInit {
+export class CurrencyCoinDetailsComponent implements OnDestroy {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;
-  @ViewChild('btnCloseDetailsPopup') btnCloseDayPopup!: ElementRef;
-
   @ViewChild('cropImage') imageElement!: ElementRef<HTMLImageElement>;
-  @ViewChild('dropFileInput') dropFileInput!: any;
-  selectedImage!: string | ArrayBuffer | null;
-  cropper!: Cropper;
-  croppedImage: any = null;
-  showPreview: boolean = false;
-  originalImageData: any = null; // Save original to re-edit
+  @ViewChild('dropFileInput') dropFileInput!: ElementRef<HTMLInputElement>;
 
   currencyCoinDetailsForm: FormGroup;
-  user: any;
+
   countryList: any;
   currencyTypeList: any;
-  collectionCoinId: string = '';
-  selectedImageFile: File | null = null;
-  fil: File | null = null;
   currencyCoinDetails: any;
-  assetDetails: any;
-  isSaving: boolean = false;
+
+  selectedImage: string | ArrayBuffer | null = null;
+  selectedImageFile: File | null = null;
+  croppedImage: string | null = null;
+  originalImageData: string | ArrayBuffer | null = null;
+  originalFileName = '';
+
+  cropper?: Cropper;
+
+  showPreview = false;
+  isSaving = false;
+  editable = false;
+
   coinNoteCollectionRequest: CoinNoteCollectionRequest = {};
+
   ActionConstant = ActionConstant;
-  originalFileName: string = '';
-  editable: boolean = false;
+
   constructor(
-    private _details: FormBuilder,
-    private _currencyCoinService: CurrencyCoinService,
+    private formBuilder: FormBuilder,
+    private currencyCoinService: CurrencyCoinService,
     private localStorageService: LocalStorageService,
     private loaderService: LoaderService,
     public globalService: GlobalService,
     private renderer: Renderer2,
-    private _assetService: AssetService,
+    private assetService: AssetService,
   ) {
-    this.currencyCoinDetailsForm = this._details.group<any>({
-      collectionCoinId: '',
-      coinNoteName: ['', [Validators.required]],
+    this.currencyCoinDetailsForm = this.formBuilder.group({
+      collectionCoinId: [''],
+      coinNoteName: ['', Validators.required],
       collectionCoinType: [null, Validators.required],
       countryId: [0, Validators.required],
-      address: '',
-      assetId: null,
-      picture: null,
+      address: [''],
+      assetId: [null],
+      picture: [null],
       coinWeightInGrams: [0],
       actualValue: [0],
       indianValue: [0],
@@ -79,19 +82,23 @@ export class CurrencyCoinDetailsComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {}
+  // -------------------- Popup --------------------
 
-  openDetailsPopup(currencyCoinId: string) {
+  openDetailsPopup(currencyCoinId: string): void {
     this.loaderService.showLoader();
-    this.currencyTypeList = this.localStorageService.getCommonListItems(DdlConfig.COIN_TYPES);
 
+    this.currencyTypeList = this.localStorageService.getCommonListItems(DdlConfig.COIN_TYPES);
     this.countryList = this.localStorageService.getCountryList();
 
-    this.currencyCoinDetailsForm?.reset();
-    const model = document.getElementById('detailsPopup');
-    if (model !== null) {
-      model.style.display = 'block';
+    this.currencyCoinDetailsForm.reset();
+    this.resetImageState();
+
+    const modal = document.getElementById('detailsPopup');
+
+    if (modal) {
+      modal.style.display = 'block';
     }
+
     if (currencyCoinId) {
       this.getCurrencyCoinDetails(currencyCoinId);
     } else {
@@ -99,230 +106,234 @@ export class CurrencyCoinDetailsComponent implements OnInit {
     }
   }
 
-  closePopup() {
-    const model = document.getElementById('detailsPopup');
-    if (model) {
-      this.renderer.setStyle(model, 'display', 'none');
+  closePopup(): void {
+    const modal = document.getElementById('detailsPopup');
+
+    if (modal) {
+      this.renderer.setStyle(modal, 'display', 'none');
     }
+
     this.currencyCoinDetailsForm.reset();
-    if (this.cropper) this.cropper.destroy();
-    this.selectedImageFile = null;
+    this.resetImageState();
     this.editable = false;
+  }
+
+  private resetImageState(): void {
+    this.destroyCropper();
+
+    if (this.croppedImage?.startsWith('blob:')) {
+      URL.revokeObjectURL(this.croppedImage);
+    }
+
     this.selectedImage = null;
+    this.selectedImageFile = null;
     this.croppedImage = null;
-    this.showPreview = false;
     this.originalImageData = null;
-    this.renderer.selectRootElement(this.btnCloseDayPopup?.nativeElement).click();
+    this.originalFileName = '';
+    this.showPreview = false;
+
+    if (this.dropFileInput?.nativeElement) {
+      this.dropFileInput.nativeElement.value = '';
+    }
   }
 
-  getCurrencyCoinDetails(collectionCoinId: string) {
-    this._currencyCoinService.getCurrencyCoinDetails(collectionCoinId).subscribe({
+  // -------------------- Get Details --------------------
+
+  getCurrencyCoinDetails(collectionCoinId: string): void {
+    this.currencyCoinService.getCurrencyCoinDetails(collectionCoinId).subscribe({
       next: (res: any) => {
-        this.patchValues(res.data);
         this.currencyCoinDetails = res.data;
+        this.patchValues(res.data);
 
-        if (this.currencyCoinDetails?.assetId) {
-          this.getAssetDetails(this.currencyCoinDetails.assetId);
-          this.loaderService.hideLoader();
-        }
-        this.loaderService.hideLoader();
-      },
-      error: (err) => {
-        this.closePopup();
-        this.loaderService.hideLoader();
-      },
-    });
-  }
-
-  getAssetDetails(assetId: string) {
-    this._assetService.getAssetDetails(assetId).subscribe({
-      next: (res: any) => {
-        this.selectedImage = res.data.originalPath;
-        this.croppedImage = res.data.originalPath;
-        this.showPreview = true;
-        this.loaderService.hideLoader();
-      },
-      error: (error: any) => {
-        this.closePopup();
-        this.showPreview = false;
-        this.loaderService.hideLoader();
-      },
-    });
-  }
-
-  patchValues(res: any) {
-    if (res != undefined) {
-      this.currencyCoinDetailsForm.controls['collectionCoinId'].patchValue(res['id']);
-      this.currencyCoinDetailsForm.controls['collectionCoinType'].patchValue(res['collectionCurrencyTypeId']);
-      this.currencyCoinDetailsForm.controls['coinNoteName'].patchValue(res['coinNoteName']);
-      this.currencyCoinDetailsForm.controls['countryId'].patchValue(res['countryId']);
-      this.currencyCoinDetailsForm.controls['coinWeightInGrams'].patchValue(res['coinWeightInGrams']);
-      this.currencyCoinDetailsForm.controls['actualValue'].patchValue(res['actualValue']);
-      this.currencyCoinDetailsForm.controls['indianValue'].patchValue(res['indianValue']);
-      this.currencyCoinDetailsForm.controls['printedYear'].patchValue(res['printedYear']);
-      this.currencyCoinDetailsForm.controls['speciality'].patchValue(res['speciality']);
-      this.currencyCoinDetailsForm.controls['diameterOfCoin'].patchValue(res['diameterOfCoin']);
-      this.currencyCoinDetailsForm.controls['lengthOfNote'].patchValue(res['lengthOfNote']);
-      this.currencyCoinDetailsForm.controls['breadthOfNote'].patchValue(res['breadthOfNote']);
-      this.currencyCoinDetailsForm.controls['description'].patchValue(res['description']);
-      this.currencyCoinDetailsForm.controls['extractedText'].patchValue(res['extractedText']);
-      this.currencyCoinDetailsForm.controls['generatedDescription'].patchValue(res['generatedDescription']);
-
-      this.currencyCoinDetailsForm.controls['metalsUsed'].patchValue(res['metalsUsed']);
-      this.currencyCoinDetailsForm.controls['picture'].patchValue(res['image']);
-      this.currencyCoinDetailsForm.controls['assetId'].patchValue(res['assetId']);
-      this.currencyCoinDetailsForm.controls['isVerified'].patchValue(res['isVerified']);
-      this.currencyCoinDetailsForm.controls['isEditable'].patchValue(res['isEditable']);
-    }
-  }
-
-  submitCurrencyCoinDetails() {
-    this.isSaving = true;
-    this.loaderService.showLoader();
-    this.globalService.trimAllFields(this.currencyCoinDetailsForm);
-    this.coinNoteCollectionRequest = {
-      id: this.currencyCoinDetailsForm.value['collectionCoinId'],
-      coinNoteName: this.currencyCoinDetailsForm.value['coinNoteName'],
-      collectionCoinTypeId: this.currencyCoinDetailsForm.value['collectionCoinType'],
-      countryId: this.currencyCoinDetailsForm.value['countryId'],
-      metalsUsed: this.currencyCoinDetailsForm.value['metalsUsed'],
-      coinWeightInGrams: this.currencyCoinDetailsForm.value['coinWeightInGrams'],
-      actualValue: this.currencyCoinDetailsForm.value['actualValue'],
-      indianValue: this.currencyCoinDetailsForm.value['indianValue'],
-      printedYear: this.currencyCoinDetailsForm.value['printedYear'],
-      speciality: this.currencyCoinDetailsForm.value['speciality'],
-      diameterOfCoin: this.currencyCoinDetailsForm.value['diameterOfCoin'],
-      lengthOfNote: this.currencyCoinDetailsForm.value['lengthOfNote'],
-      breadthOfNote: this.currencyCoinDetailsForm.value['breadthOfNote'],
-      description: this.currencyCoinDetailsForm.value['description'],
-      extractedText: this.currencyCoinDetailsForm.value['extractedText'],
-      generatedDescription: this.currencyCoinDetailsForm.value['generatedDescription'],
-      assetId: this.currencyCoinDetailsForm.value['assetId'],
-    };
-
-    if (!this.currencyCoinDetailsForm.valid) {
-      this.isSaving = false;
-      this.loaderService.hideLoader();
-      this.toaster.showMessage('Please fill all required fields.', 'error');
-      return;
-    } else {
-      try {
-        if (this.selectedImageFile) {
-          this.uploadImageAndSaveData();
+        if (res.data?.assetId) {
+          this.getAssetDetails(res.data.assetId);
         } else {
-          this.addOrUpdateCurrencyCoinDetails();
+          this.loaderService.hideLoader();
         }
-      } catch (error) {
-        this.isSaving = false;
-        this.loaderService.hideLoader();
-        this.toaster.showMessage('Error in adding data.', 'error');
-        console.error('Error in adding data : ', error);
-      }
-    }
-    this.isSaving = false;
-  }
-
-  addCurrencyCoinDetails() {
-    this._currencyCoinService.addCurrencyCoin(this.coinNoteCollectionRequest).subscribe({
-      next: (res: any) => {
-        this.toaster.showMessage('Record Updated Successfully.', 'success');
-        this.loaderService.hideLoader();
-        this.renderer.selectRootElement(this.btnCloseDayPopup?.nativeElement).click();
-        this.isSaving = false;
-        localStorage.removeItem(NavigationURLs.CURRENCY_LIST);
-        localStorage.removeItem(NavigationURLs.CURRENCY_SUMMARY);
-        this.globalService.triggerGridReload(ApplicationModules.COIN_NOTE_COLLECTION);
       },
-      error: (error: any) => {
-        this.isSaving = false;
+      error: () => {
         this.loaderService.hideLoader();
-        this.toaster.showMessage(error?.message, 'error');
-        return;
-      },
-    });
-  }
-  updateCurrencyCoinDetails() {
-    this._currencyCoinService.updateCurrencyCoin(this.coinNoteCollectionRequest).subscribe({
-      next: (res: any) => {
-        this.toaster.showMessage('Record Updated Successfully.', 'success');
-        this.loaderService.hideLoader();
-        this.isSaving = false;
-        this.renderer.selectRootElement(this.btnCloseDayPopup?.nativeElement).click();
-        localStorage.removeItem(NavigationURLs.CURRENCY_LIST);
-        localStorage.removeItem(NavigationURLs.CURRENCY_SUMMARY);
-        this.globalService.triggerGridReload(ApplicationModules.COIN_NOTE_COLLECTION);
-      },
-      error: (error: any) => {
-        this.isSaving = false;
-        this.loaderService.hideLoader();
-        this.toaster.showMessage(error?.message, 'error');
-        return;
+        this.closePopup();
       },
     });
   }
 
-  addOrUpdateCurrencyCoinDetails() {
-    if (this.coinNoteCollectionRequest.id) {
-      this.updateCurrencyCoinDetails();
-    } else {
-      this.addCurrencyCoinDetails();
-    }
-  }
-  uploadImageAndSaveData() {
-    if (this.selectedImageFile) {
-      const formData = new FormData();
-      formData.append('file', this.selectedImageFile);
-
-      this._assetService.uploadImage(this.currencyCoinDetailsForm.value['assetId'], API_URL.COLLECTIONCOINS, formData).subscribe({
+  getAssetDetails(assetId: string): void {
+    this.assetService
+      .getAssetDetails(assetId)
+      .pipe(finalize(() => this.loaderService.hideLoader()))
+      .subscribe({
         next: (res: any) => {
-          if (this.currencyCoinDetailsForm.value['assetId'] == null || this.currencyCoinDetailsForm.value['assetId'] == undefined) {
-            this.currencyCoinDetailsForm.value['assetId'] = res.data;
-            this.coinNoteCollectionRequest.assetId = res.data;
-
-            this.addOrUpdateCurrencyCoinDetails();
-          } else {
-            this.isSaving = false;
-          }
-          this.loaderService.hideLoader();
+          this.selectedImage = res.data.originalPath;
+          this.croppedImage = res.data.originalPath;
+          this.originalImageData = res.data.originalPath;
+          this.showPreview = true;
         },
-        error: (error: any) => {
-          this.isSaving = false;
-          this.toaster.showMessage(error?.message, 'error');
-          this.loaderService.hideLoader();
+        error: () => {
+          this.showPreview = false;
+          this.closePopup();
         },
       });
-    } else {
-      this.addOrUpdateCurrencyCoinDetails();
-    }
   }
 
-  DownloadImage() {
-    console.log('this.selectedImage : ', this.selectedImage);
+  patchValues(data: any): void {
+    if (!data) return;
+
+    this.currencyCoinDetailsForm.patchValue({
+      collectionCoinId: data.id,
+      collectionCoinType: data.collectionCurrencyTypeId,
+      coinNoteName: data.coinNoteName,
+      countryId: data.countryId,
+      coinWeightInGrams: data.coinWeightInGrams,
+      actualValue: data.actualValue,
+      indianValue: data.indianValue,
+      printedYear: data.printedYear,
+      speciality: data.speciality,
+      diameterOfCoin: data.diameterOfCoin,
+      lengthOfNote: data.lengthOfNote,
+      breadthOfNote: data.breadthOfNote,
+      description: data.description,
+      extractedText: data.extractedText,
+      generatedDescription: data.generatedDescription,
+      metalsUsed: data.metalsUsed,
+      picture: data.image,
+      assetId: data.assetId,
+      isVerified: data.isVerified,
+      isEditable: data.isEditable,
+    });
+  }
+
+  // -------------------- Save Details --------------------
+
+  submitCurrencyCoinDetails(): void {
+    this.globalService.trimAllFields(this.currencyCoinDetailsForm);
+
+    if (this.currencyCoinDetailsForm.invalid) {
+      this.currencyCoinDetailsForm.markAllAsTouched();
+      this.toaster.showMessage('Please fill all required fields.', 'error');
+      return;
+    }
+
+    this.isSaving = true;
+    this.loaderService.showLoader();
+
+    const { collectionCoinId, collectionCoinType, address, picture, isVerified, isEditable, ...details } = this.currencyCoinDetailsForm.getRawValue();
+
+    this.coinNoteCollectionRequest = {
+      ...details,
+      id: collectionCoinId,
+      collectionCoinTypeId: collectionCoinType,
+    };
+
+    const saveRequest$ = this.selectedImageFile
+      ? this.uploadSelectedImage().pipe(
+          switchMap((res: any) => {
+            const assetId = this.currencyCoinDetailsForm.get('assetId')?.value || res.data;
+
+            this.currencyCoinDetailsForm.patchValue({ assetId });
+            this.coinNoteCollectionRequest.assetId = assetId;
+
+            return this.saveCurrencyCoinDetailsRequest();
+          }),
+        )
+      : this.saveCurrencyCoinDetailsRequest();
+
+    saveRequest$
+      .pipe(
+        finalize(() => {
+          this.isSaving = false;
+          this.loaderService.hideLoader();
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.toaster.showMessage('Record Updated Successfully.', 'success');
+
+          this.closePopup();
+
+          localStorage.removeItem(NavigationURLs.CURRENCY_LIST);
+          localStorage.removeItem(NavigationURLs.CURRENCY_SUMMARY);
+
+          this.globalService.triggerGridReload(ApplicationModules.COIN_NOTE_COLLECTION);
+        },
+        error: (error: any) => {
+          this.toaster.showMessage(error?.message || 'Error in saving data.', 'error');
+        },
+      });
+  }
+
+  private uploadSelectedImage() {
+    const formData = new FormData();
+    formData.append('file', this.selectedImageFile!);
+
+    return this.assetService.uploadImage(this.currencyCoinDetailsForm.get('assetId')?.value, API_URL.COLLECTIONCOINS, formData);
+  }
+
+  private saveCurrencyCoinDetailsRequest() {
+    return this.coinNoteCollectionRequest.id
+      ? this.currencyCoinService.updateCurrencyCoin(this.coinNoteCollectionRequest)
+      : this.currencyCoinService.addCurrencyCoin(this.coinNoteCollectionRequest);
+  }
+
+  // -------------------- Download Image --------------------
+
+  DownloadImage(): void {
+    if (!this.selectedImage) return;
+
     const link = document.createElement('a');
-    link.href = this.selectedImage?.toString() || '';
+    link.href = this.selectedImage.toString();
     link.download = 'image.png';
     link.click();
   }
 
-  ngOnDestroy(): void {
-    if (this.cropper) this.cropper.destroy();
-  }
+  // -------------------- Image Selection --------------------
 
-  // following functions are used
-  triggerFileInput() {
+  triggerFileInput(): void {
     if (!this.selectedImage) {
       this.dropFileInput.nativeElement.click();
     }
   }
 
-  onFileSelected(event: any) {
-    const file: File = event.target.files[0];
-    if (!file || !file.type.startsWith('image/')) return;
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (file) {
+      this.loadImageFile(file);
+    }
+
+    // Allows selecting the same image again.
+    input.value = '';
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+
+    const file = event.dataTransfer?.files?.[0];
+
+    if (file) {
+      this.loadImageFile(file);
+    }
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+  }
+
+  private loadImageFile(file: File): void {
+    if (!file.type.startsWith('image/')) {
+      this.toaster.showMessage('Please select a valid image.', 'error');
+      return;
+    }
+
+    this.destroyCropper();
+
     this.editable = true;
-    this.originalFileName = file.name; // ✅ store original name
+    this.originalFileName = file.name;
     this.selectedImageFile = file;
 
     const reader = new FileReader();
+
     reader.onload = () => {
       this.selectedImage = reader.result;
       this.originalImageData = reader.result;
@@ -330,15 +341,22 @@ export class CurrencyCoinDetailsComponent implements OnInit {
 
       setTimeout(() => this.initCropper(), 200);
     };
+
+    reader.onerror = () => {
+      this.toaster.showMessage('Unable to read the selected image.', 'error');
+    };
+
     reader.readAsDataURL(file);
   }
 
-  private initCropper() {
-    if (this.cropper) this.cropper.destroy();
+  // -------------------- Image Cropping --------------------
 
-    const image = this.imageElement.nativeElement;
+  private initCropper(): void {
+    this.destroyCropper();
 
-    this.cropper = new Cropper(image, {
+    if (!this.imageElement?.nativeElement) return;
+
+    this.cropper = new Cropper(this.imageElement.nativeElement, {
       viewMode: 1,
       autoCropArea: 1,
       movable: true,
@@ -348,52 +366,49 @@ export class CurrencyCoinDetailsComponent implements OnInit {
     });
   }
 
-  onCropDone() {
+  onCropDone(): void {
+    if (!this.cropper) return;
+
     const canvas = this.cropper.getCroppedCanvas();
+
     if (!canvas) return;
 
     canvas.toBlob((blob) => {
       if (!blob) return;
 
-      const file = new File([blob], this.originalFileName, { type: 'image/png' });
-      this.selectedImageFile = file;
+      this.selectedImageFile = new File([blob], this.originalFileName, {
+        type: 'image/png',
+      });
+
+      if (this.croppedImage?.startsWith('blob:')) {
+        URL.revokeObjectURL(this.croppedImage);
+      }
 
       this.croppedImage = URL.createObjectURL(blob);
       this.selectedImage = this.croppedImage;
       this.showPreview = true;
-      this.cropper.destroy();
+
+      this.destroyCropper();
     }, 'image/png');
   }
-  onDrop(event: any) {
-    event.preventDefault();
-    this.handleImageDrop(event.dataTransfer.files);
-  }
 
-  private handleImageDrop(files: FileList | null): void {
-    if (!files || files.length === 0) return;
+  editImage(): void {
+    if (!this.originalImageData) return;
 
-    const file = files[0];
-    if (!file.type.startsWith('image/')) return;
-
-    this.selectedImageFile = file;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.selectedImage = reader.result;
-      this.originalImageData = reader.result;
-      this.showPreview = false;
-      setTimeout(() => this.initCropper(), 200);
-    };
-    reader.readAsDataURL(file);
-  }
-
-  onDragOver(event: any) {
-    event.preventDefault();
-  }
-
-  editImage() {
     this.selectedImage = this.originalImageData;
     this.showPreview = false;
+
     setTimeout(() => this.initCropper(), 200);
+  }
+
+  private destroyCropper(): void {
+    if (this.cropper) {
+      this.cropper.destroy();
+      this.cropper = undefined;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.resetImageState();
   }
 }
