@@ -9,8 +9,8 @@ import { FoodMenu } from '../../interfaces/food-menu';
 export class FoodMenuService {
   constructor(private http: HttpClient) {}
 
-  getFoodMenuByUser(isNonVeg: boolean) {
-    return this.http.get<FoodMenu[]>(API_URL.GET_FOOD_MENU_BY_USER + isNonVeg);
+  getFoodMenuByUser() {
+    return this.http.get<FoodMenu[]>(API_URL.GET_FOOD_MENU_BY_USER);
   }
 
   addFoodMenu(data: FoodMenu) {

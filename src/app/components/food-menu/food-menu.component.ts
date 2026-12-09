@@ -167,7 +167,7 @@ export class FoodMenuComponent implements OnInit {
 
   ngOnInit(): void {
     this.isNonVeg = false;
-    this.loadFoodMenus(this.isNonVeg);
+    this.loadFoodMenus();
   }
 
   onFoodTypeChange(isNonVeg: boolean): void {
@@ -177,7 +177,7 @@ export class FoodMenuComponent implements OnInit {
     this.reset();
 
     // Reload menu based on selected food type
-    this.loadFoodMenus(this.isNonVeg);
+    this.loadFoodMenus();
   }
 
   // =========================
@@ -201,23 +201,24 @@ export class FoodMenuComponent implements OnInit {
   // GET DATA FROM API
   // =========================
 
-  loadFoodMenus(isNonVeg: boolean): void {
+  loadFoodMenus(): void {
     this.loaderService.showLoader(UIStrings.LOADERS.LOADING_FOOD_MENU);
     const cachedData = this.cacheService.get<any[]>(this.cacheKey);
     if (cachedData) {
       this.foodMenus = cachedData;
       this.filteredFoodMenus = cachedData;
+      this.filteredFoodMenus = cachedData.filter((x) => x.isNonVeg === this.isNonVeg);
       this.loaderService.hideLoader();
       return;
     }
 
-    this.foodMenuService.getFoodMenuByUser(isNonVeg).subscribe({
+    this.foodMenuService.getFoodMenuByUser().subscribe({
       next: (res: any) => {
         this.foodMenus = res.data || [];
 
         this.sortFoodMenus();
 
-        this.filteredFoodMenus = [...this.foodMenus];
+        this.filteredFoodMenus = this.foodMenus.filter((x) => x.isNonVeg === this.isNonVeg);
         this.loaderService.hideLoader();
         this.cacheService.set(this.cacheKey, res.data);
         this.loaderService.hideLoader();
@@ -288,7 +289,7 @@ export class FoodMenuComponent implements OnInit {
 
           this.reset();
 
-          this.loadFoodMenus(this.isNonVeg);
+          this.loadFoodMenus();
         },
 
         error: (err: Error) => {
@@ -315,7 +316,7 @@ export class FoodMenuComponent implements OnInit {
 
         this.reset();
 
-        this.loadFoodMenus(this.isNonVeg);
+        this.loadFoodMenus();
       },
 
       error: (err: Error) => {
@@ -357,7 +358,7 @@ export class FoodMenuComponent implements OnInit {
       next: () => {
         this.toaster.showMessage('Food menu deleted successfully', 'success');
         this.reset();
-        this.loadFoodMenus(this.isNonVeg);
+        this.loadFoodMenus();
       },
 
       error: (err: Error) => {
