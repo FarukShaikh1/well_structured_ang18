@@ -2402,7 +2402,7 @@ textarea {
   }
 
   .grid-action-btn {
-    min-width: 0;
+    min-width: 40px;
     flex: 1 1 auto;
   }
 
