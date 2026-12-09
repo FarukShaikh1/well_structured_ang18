@@ -184,26 +184,26 @@
       </section>
     </div>
   </div>
-</div>
-<div class="mb-2">
-  <app-tabulator-grid
-    [tableData]="filteredTableData"
-    [columnConfig]="columnConfig"
-    [height]="'320px'"
-    [paginationSize]="paginationSize"
-    [filterColumns]="filterColumns"
-    [allowCSVExport]="occasionTypePermissions.download"
-    [isLoading]="isGridLoading"
-    [loadingText]="'Loading occasions...'"
-    [allowPrint]="allowPrint"
-    [allowAdd]="occasionTypePermissions.add"
-    (addClicked)="openDetailsPopup('')"
-    [allowRefresh]="allowRefresh"
-    (refreshClicked)="refreshData()"
-    [gridName]="'Special Occasions'"
-    [allowColumnFilters]="allowColumnFilters"
-  >
-  </app-tabulator-grid>
+  <div class="mb-2">
+    <app-tabulator-grid
+      [tableData]="filteredTableData"
+      [columnConfig]="columnConfig"
+      [height]="'320px'"
+      [paginationSize]="paginationSize"
+      [filterColumns]="filterColumns"
+      [allowCSVExport]="occasionTypePermissions.download"
+      [isLoading]="isGridLoading"
+      [loadingText]="'Loading occasions...'"
+      [allowPrint]="allowPrint"
+      [allowAdd]="occasionTypePermissions.add"
+      (addClicked)="openDetailsPopup('')"
+      [allowRefresh]="allowRefresh"
+      (refreshClicked)="refreshData()"
+      [gridName]="'Special Occasions'"
+      [allowColumnFilters]="allowColumnFilters"
+    >
+    </app-tabulator-grid>
+  </div>
 </div>
 <app-day-details></app-day-details>
 

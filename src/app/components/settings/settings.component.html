@@ -1,7 +1,7 @@
 <div class="app-tabs-container">
   <div class="d-flex gap-2" style="flex-wrap: wrap">
     @if (isSuperAdmin) {
-      <div class="col-8 col-sm-8 col-md-6 col-lg-6 col-xl-5 mb-3">
+      <div class="col-8 col-sm-8 col-md-6 col-lg-6 col-xl-5 mb-3 d-md-none d-block">
         <select id="roleSelect" class="form-select form-control-lg text-dark bg-transparent" [value]="selectedUserId" (change)="changeUser($event)">
           <option value="">Select User</option>
           @for (item of userList; track item.id) {
@@ -62,6 +62,20 @@
         <span>{{ ConfigurationTabs.TRANSACTION_CATEGORY }}</span>
       </button>
     }
+
+    @if (isSuperAdmin) {
+      <select
+        id="roleSelect"
+        class="form-select form-control-lg text-dark bg-transparent d-none d-md-block"
+        [value]="selectedUserId"
+        (change)="changeUser($event)"
+      >
+        <option value="">Select User</option>
+        @for (item of userList; track item.id) {
+          <option [value]="item.id">{{ item.firstName }} {{ item.lastName }}</option>
+        }
+      </select>
+    }
   </div>
 
   <div class="app-tab-content">
@@ -72,11 +86,11 @@
         [height]="'320px'"
         [paginationSize]="paginationSize"
         [filterColumns]="filterColumns"
-        [allowCSVExport]="allowCSVExport"
-        [allowPrint]="allowPrint"
+        [allowCSVExport]="accountModulePermissions.download"
+        [allowPrint]="accountModulePermissions.download"
         [isLoading]="isAccountGridLoading"
         [loadingText]="'Loading accounts...'"
-        [allowAdd]="allowAdd"
+        [allowAdd]="accountModulePermissions.add"
         (addClicked)="openDetailsPopup('', UserConfig.ACCOUNT)"
         [allowRefresh]="allowRefresh"
         (refreshClicked)="refreshData()"
@@ -91,11 +105,11 @@
         [height]="'320px'"
         [paginationSize]="paginationSize"
         [filterColumns]="filterColumns"
-        [allowCSVExport]="allowCSVExport"
-        [allowPrint]="allowPrint"
+        [allowCSVExport]="occasionTypePermissions.download"
+        [allowPrint]="occasionTypePermissions.download"
         [isLoading]="isOccasionTypeGridLoading"
         [loadingText]="'Loading occasion types...'"
-        [allowAdd]="allowAdd"
+        [allowAdd]="occasionTypePermissions.add"
         (addClicked)="openDetailsPopup('', UserConfig.OCCASION_TYPE)"
         [allowRefresh]="allowRefresh"
         (refreshClicked)="refreshData()"
@@ -110,11 +124,11 @@
         [height]="'320px'"
         [paginationSize]="paginationSize"
         [filterColumns]="filterColumns"
-        [allowCSVExport]="allowCSVExport"
-        [allowPrint]="allowPrint"
+        [allowCSVExport]="relationsPermissions.download"
+        [allowPrint]="relationsPermissions.download"
         [isLoading]="isRelationGridLoading"
         [loadingText]="'Loading relations...'"
-        [allowAdd]="allowAdd"
+        [allowAdd]="relationsPermissions.add"
         (addClicked)="openDetailsPopup('', UserConfig.RELATION)"
         [allowRefresh]="allowRefresh"
         (refreshClicked)="refreshData()"
@@ -129,11 +143,11 @@
         [height]="'320px'"
         [paginationSize]="paginationSize"
         [filterColumns]="filterColumns"
-        [allowCSVExport]="allowCSVExport"
-        [allowPrint]="allowPrint"
+        [allowCSVExport]="transactionCategoriesPermissions.download"
+        [allowPrint]="transactionCategoriesPermissions.download"
         [isLoading]="isTransactionCategoryGridLoading"
         [loadingText]="'Loading transaction categories...'"
-        [allowAdd]="allowAdd"
+        [allowAdd]="transactionCategoriesPermissions.add"
         (addClicked)="openDetailsPopup('', UserConfig.TRANSACTION_CATEGORY)"
         [allowRefresh]="allowRefresh"
         (refreshClicked)="refreshData()"

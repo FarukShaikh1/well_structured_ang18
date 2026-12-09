@@ -76,7 +76,8 @@ export const API_URL = {
   FORGOT_PASSWORD: `${serverUrl}${apiPrefix}/user/forgotpassword`,
   UPDATE_USER: `${serverUrl}${apiPrefix}/user/updateUserDetails?userId=`,
 
-  GET_DOCUMENT_List: `${serverUrl}${apiPrefix}/document`,
+  GET_DOCUMENT_LIST: `${serverUrl}${apiPrefix}/document`,
+  GET_SINGLE_DOCUMENT: `${serverUrl}${apiPrefix}/document/getSingleDocument`,
   GET_DOCUMENT_DOWNLOAD_SAS_URL: `${serverUrl}${apiPrefix}/document/download-url/`,
   UPLOAD_DOCUMENT: `${serverUrl}${apiPrefix}/document/upload`,
   UPDATE_DOCUMENT: `${serverUrl}${apiPrefix}/document/Update`,

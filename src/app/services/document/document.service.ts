@@ -1,8 +1,7 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { API_URL } from '../../../utils/api-url';
-import { LocalStorageConstants } from '../../../utils/application-constants';
 import { DocumentRequest } from '../../interfaces/document-request';
 @Injectable({
   providedIn: 'root',
@@ -10,8 +9,12 @@ import { DocumentRequest } from '../../interfaces/document-request';
 export class DocumentService {
   constructor(private http: HttpClient) {}
 
+  getSingleDocument() {
+    return this.http.get(API_URL.GET_SINGLE_DOCUMENT);
+  }
+
   getDocumentList() {
-    return this.http.get(API_URL.GET_DOCUMENT_List);
+    return this.http.get(API_URL.GET_DOCUMENT_LIST);
   }
 
   /**

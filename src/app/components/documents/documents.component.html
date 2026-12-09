@@ -1,12 +1,8 @@
 <div class="main-body">
   <button id="openUploadDocumentButton" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal" style="display: none"></button>
-  <button class="btn btn-primary rounded-button" data-bs-toggle="modal" data-bs-target="#uploadModal">
-    <i class="fa fa-plus"></i>
-    Upload New
-  </button>
+
   <div class="row">
-    <div class="col-12 col-sm-8 col-md-6 col-lg-6 col-xl-5 mb-3">
-      <label>Search</label>
+    <div class="col-6 col-sm-8 col-md-6 col-lg-6 col-xl-5 pb-2">
       <input
         #searchInput
         [(ngModel)]="searchText"
@@ -15,71 +11,101 @@
         class="form-control form-control-lg text-dark bg-transparent"
       />
     </div>
+    <div class="col-6 col-sm-4 col-md-6 col-lg-6 col-xl-7 text-end">
+      <button class="btn btn-outline-success grid-action-btn" data-bs-toggle="modal" data-bs-target="#uploadModal">
+        <i class="fa fa-plus"></i>
+        Upload New
+      </button>
+    </div>
   </div>
-  <div *ngIf="loading" class="loading">Loading...</div>
 
-  <div class="grid">
-    @if (filteredDocumentList && filteredDocumentList.length > 0) {
-      <div class="gallery-grid">
-        @for (doc of filteredDocumentList; track $index) {
-          <div class="gallery-item">
-            <img
-              [src]="doc.thumbnailPathSasUrl"
-              loading="lazy"
-              class="gallery-img blur-load"
-              (load)="removeBlur($event)"
-              [alt]="doc.uploadedFileName"
-            />
+  <div class="row">
+    <div class="grid col-12">
+      @if (filteredDocumentList && filteredDocumentList.length > 0) {
+        <div class="gallery-grid">
+          @for (doc of filteredDocumentList; track doc.id) {
+            <div class="gallery-item">
+              <img
+                [src]="doc.thumbnailPathSasUrl"
+                loading="lazy"
+                class="gallery-img blur-load"
+                (load)="removeBlur($event)"
+                [alt]="doc.uploadedFileName"
+              />
 
-            <div class="gallery-caption">
-              <h5 [title]="doc.uploadedFileName">{{ doc.uploadedFileName | truncate: 20 }}</h5>
-              <p style="margin-bottom: 0" [title]="doc.documentName">
-                {{ doc.documentName | truncate: 20 }}
-              </p>
-              <p style="margin-bottom: 0" [title]="doc.documentName">{{ doc.documentType }} • {{ humanSize(doc.sizeBytes) }}</p>
-              <p style="margin-bottom: 0" [title]="doc.documentName">Uploaded on - {{ DateUtils.formatDateString(doc.uploadedOn) }}</p>
-              <button (click)="download(doc)" class="btn btn-primary rounded-button">
-                <i class="fa fa-download"></i>
-              </button>
+              <div class="gallery-caption">
+                <h5 [title]="doc.uploadedFileName">
+                  {{ doc.uploadedFileName | truncate: 20 }}
+                </h5>
 
-              <button (click)="deleteDocument(doc.id)" class="btn btn-primary rounded-button">
-                <i class="fa fa-trash"></i>
-              </button>
-              <!-- TODO : Need to work on open preview in full screen mode -->
-              <button class="btn btn-primary" (click)="openPreview(doc)">Open</button>
+                <p style="margin-bottom: 0" [title]="doc.documentName">
+                  {{ doc.documentName | truncate: 20 }}
+                </p>
+
+                <p style="margin-bottom: 0">{{ doc.documentType }} • {{ humanSize(doc.sizeBytes) }}</p>
+
+                <p style="margin-bottom: 0">
+                  Uploaded on -
+                  {{ DateUtils.formatDateString(doc.uploadedOn) }} 1
+                </p>
+
+                <button (click)="download(doc)" class="btn btn-outline-info grid-action-btn" title="Download">
+                  <i class="fa fa-download"></i>
+                </button>
+
+                <button (click)="deleteDocument(doc.id)" class="btn btn-outline-danger grid-action-btn" title="Delete">
+                  <i class="fa fa-trash"></i>
+                </button>
+
+                <button (click)="openPreview(doc)" class="btn btn-outline-warning grid-action-btn" title="Open">Open</button>
+              </div>
             </div>
-          </div>
-        }
-      </div>
-    } @else {
-      <div class="col-12 mt-4">
-        <div class="alert alert-info text-center" role="alert">
-          <strong>You have not uploaded any document yet.</strong><br />
-          You can upload documents to make it available for future reference.
+          }
         </div>
-      </div>
-    }
+      } @else if (!loading) {
+        <div class="col-12 mt-4">
+          <div class="alert alert-info text-center" role="alert">
+            <strong>You have not uploaded any document yet.</strong>
+            <br />
+            You can upload documents to make them available for future reference.
+          </div>
+        </div>
+      }
+
+      @if (hasMoreDocuments && !allDocumentsLoaded) {
+        <div class="text-center mt-4">
+          <button type="button" class="btn1 btn-outline-success grid-action-btn" (click)="loadAllDocuments()" [disabled]="loadingAllDocuments">
+            @if (loadingAllDocuments) {
+              <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+              Loading...
+            } @else {
+              <i class="fa fa-folder-open me-2"></i>
+              Load All Documents
+            }
+          </button>
+        </div>
+      }
+    </div>
   </div>
 
   <!-- Preview Modal -->
   <div class="modal" *ngIf="showPreview">
     <div class="modal-backdrop" (click)="closePreview()"></div>
+
     <div class="modal-content">
       <div class="modal-header">
         <div>{{ previewFileName }}</div>
         <button (click)="closePreview()">✕</button>
       </div>
+
       <div class="preview-body">
         <iframe *ngIf="previewUrl" [src]="previewUrl | safeUrl" class="preview-iframe"></iframe>
       </div>
-      <div class="modal-footer">
-        <!-- <button (click)="download({ id: previewFileName, fileName: previewFileName } as any)">Download</button> -->
-        <!-- <button (click)="closePreview()">Close</button> -->
-      </div>
+
+      <div class="modal-footer"></div>
     </div>
   </div>
 </div>
-<!-- <app-confirmation-dialog (outputAction)="handleConfirmResult($event)"></app-confirmation-dialog> -->
 
 <app-documents-upload></app-documents-upload>
 <app-toaster></app-toaster>

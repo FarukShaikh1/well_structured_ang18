@@ -1,15 +1,15 @@
 <div class="table-container mb-4">
-  <div class="container-fluid">
-    <h2>User Permission</h2>
-    <div class="d-flex justify-content-between mb-3">
-      <div class="col-12 col-sm-8 col-md-6 col-lg-6 col-xl-5 mb-3">
-        <select id="roleSelect" class="form-select form-control-lg text-dark bg-transparent" (change)="changeUser($event)">
-          <option value="">Select User</option>
-          @for (item of userList; track $index) {
-            <option value="{{ item.id }}">{{ item.firstName + ' ' + item.lastName }}</option>
-          }
-        </select>
-      </div>
+  <div class="row">
+    <div class="col-6">
+      <h2>User Permission</h2>
+    </div>
+    <div class="col-6 pb-2">
+      <select id="roleSelect" class="form-select form-control-lg text-dark bg-transparent" (change)="changeUser($event)">
+        <option value="">Select User</option>
+        @for (item of userList; track $index) {
+          <option value="{{ item.id }}">{{ item.firstName + ' ' + item.lastName }}</option>
+        }
+      </select>
     </div>
   </div>
 
@@ -101,12 +101,12 @@
       }
     </tbody>
   </table>
-</div>
-<div class="text-end">
-  <!-- <button type="button" [disabled]="disableUpdate" class="btn btn-primary btn-md"
+  <div class="text-end">
+    <!-- <button type="button" [disabled]="disableUpdate" class="btn btn-primary btn-md"
       (click)="updateRoleModulePermission()">
       Update
     </button> -->
+  </div>
+  <app-toaster></app-toaster>
+  <app-loader></app-loader>
 </div>
-<app-toaster></app-toaster>
-<app-loader></app-loader>

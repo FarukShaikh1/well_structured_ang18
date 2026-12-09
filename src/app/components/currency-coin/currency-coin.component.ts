@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { CellComponent } from 'tabulator-tables';
+
 import { API_URL } from '../../../utils/api-url';
 import {
-  ActionConstant,
   ApplicationConstantHtml,
   ApplicationModules,
   ApplicationTableConstants,
@@ -12,6 +13,7 @@ import {
   NavigationURLs,
   UIStrings,
 } from '../../../utils/application-constants';
+
 import { TruncatePipe } from '../../common/truncate.pipe';
 import { ModulePermission } from '../../interfaces/module-permission';
 import { AssetService } from '../../services/asset/asset.service';
@@ -20,6 +22,7 @@ import { CurrencyCoinService } from '../../services/currency-coin/currency-coin.
 import { GlobalService } from '../../services/global/global.service';
 import { LoaderService } from '../../services/loader/loader.service';
 import { LocalStorageService } from '../../services/local-storage/local-storage.service';
+
 import { CurrencyCoinDetailsComponent } from '../currency-coin-details/currency-coin-details.component';
 import { MyProfileComponent } from '../my-profile/my-profile.component';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog.component';
@@ -30,6 +33,7 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   selector: 'app-currency-coin',
   standalone: true,
   templateUrl: './currency-coin.component.html',
+  styleUrls: ['./currency-coin.component.scss'],
   imports: [
     CommonModule,
     TabulatorGridComponent,
@@ -39,48 +43,35 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
     TruncatePipe,
     MyProfileComponent,
   ],
-  styleUrls: ['./currency-coin.component.scss'],
 })
-export class CurrencyCoinComponent implements OnInit, OnDestroy {
+export class CurrencyCoinComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(ToasterComponent)
   toaster!: ToasterComponent;
+
   @ViewChild(CurrencyCoinDetailsComponent)
   currencyCoinDetailsComponent!: CurrencyCoinDetailsComponent;
-  @ViewChild(ConfirmationDialogComponent, { static: false })
+
+  @ViewChild(ConfirmationDialogComponent)
   confirmationDialog!: ConfirmationDialogComponent;
-  @ViewChild('searchInput')
-  searchInput!: ElementRef;
 
-  /* =========================================================
-     FILTERS
-     ========================================================= */
+  // Constants
+  CollectionTabs = CollectionTabs;
+  basePath = API_URL.ATTACHMENT;
 
+  // Filters
   selectedCountry: string[] = [];
   selectedType: string[] = [];
-  typeList: any;
-  filteredTypeList: any;
-  lableForCountryDropDown: string = '';
-  lableForTypeDropDown: string = '';
+  typeList: any[] = [];
+  lableForTypeDropDown = 'Select types to filter';
 
-  /* =========================================================
-     CONSTANTS
-     ========================================================= */
+  // Search
+  searchText = '';
 
-  ActionConstant = ActionConstant;
-  basePath: string = API_URL.ATTACHMENT;
+  // Details
+  id = '';
+  assetId = '';
 
-  /* =========================================================
-     SEARCH
-     ========================================================= */
-
-  searchText: string = '';
-  /* =========================================================
-     DETAILS
-     ========================================================= */
-  id: string = '';
-  assetId: string = '';
-  fullscreenImage: string = '';
-
+  // Permissions
   currencyPermissions: ModulePermission = {
     view: false,
     add: false,
@@ -92,248 +83,255 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
     reject: false,
   };
 
-  /* =========================================================
-     TABLE DATA
-     ========================================================= */
+  // Main table data
+  tableData: Record<string, any>[] = [];
+  filteredTableData: Record<string, any>[] = [];
+  filteredCoinList: any[] = [];
+  columnConfig: PrintColumnDefinition[] = [];
 
-  public tableData: Record<string, unknown>[] = [];
-  public filteredTableData: Record<string, unknown>[] = [];
-  public filteredCoinList: any[] = [];
-  public columnConfig: PrintColumnDefinition[] = [];
+  // Summary data
+  summaryTableData: Record<string, any>[] = [];
+  filteredSummaryTableData: Record<string, any>[] = [];
+  summaryTableColumnConfig: PrintColumnDefinition[] = [];
 
-  /* =========================================================
-     SUMMARY DATA
-     ========================================================= */
-  public summaryTableData: Record<string, unknown>[] = [];
-  public filteredSummaryTableData: Record<string, unknown>[] = [];
-  public summaryTableColumnConfig: PrintColumnDefinition[] = [];
+  // Table settings
+  paginationSize = ApplicationTableConstants.DEFAULT_RECORDS_PER_PAGE;
+  allowCSVExport = true;
+  allowPrint = true;
+  allowRefresh = true;
+  filterColumns: PrintColumnDefinition[] = [];
+  allowColumnFilters = true;
 
-  /* =========================================================
-     TABLE SETTINGS
-     ========================================================= */
-  public paginationSize = ApplicationTableConstants.DEFAULT_RECORDS_PER_PAGE;
-  public allowCSVExport = true;
-  public allowPrint = true;
-  public allowAdd = false;
-  public allowRefresh = true;
-  public filterColumns: PrintColumnDefinition[] = [];
-  public allowColumnFilters = true;
-  /* =========================================================
-    VIEW / TABS
-    ========================================================= */
-  public viewMode: 'grid' | 'gallery' | 'summary' | 'news' | 'owner' = 'gallery';
+  // Tabs
+  viewMode: CollectionTabs = CollectionTabs.GALLERY_VIEW;
+  selectedTab: CollectionTabs = CollectionTabs.GALLERY_VIEW;
 
-  public selectedTab: string = CollectionTabs.GALLERY_VIEW;
-
-  /* =========================================================
-     LOADING
-     ========================================================= */
-  loading = false;
-
-  /* =========================================================
-     IMAGE VIEWER
-     ========================================================= */
+  // Image viewer
   currentIndex = 0;
   scale = 1;
   transformStyle = 'scale(1)';
-  slideInterval: any;
+  slideInterval?: ReturnType<typeof setInterval>;
   touchStartX = 0;
   touchEndX = 0;
-  permissions: ModulePermission = {
-    view: false,
-    add: false,
-    edit: false,
-    delete: false,
-    download: false,
-    upload: false,
-    approve: false,
-    reject: false,
+
+  private reloadGridSubscription?: Subscription;
+
+  private documentClickHandler = (event: Event): void => {
+    const target = event.target as HTMLElement;
+    const button = target.closest('.OPTIONS_MENU_THREE_DOTS') as HTMLElement | null;
+
+    if (button) {
+      const rowId = button.getAttribute('data-row-id');
+
+      if (rowId) {
+        const rowData = this.tableData.find((row) => String(row['id']) === rowId);
+
+        if (rowData) {
+          this.globalService.showGlobalDropdownMenu(button, this.generateOptionsMenu(rowData));
+        }
+      }
+
+      event.stopPropagation();
+      return;
+    }
+
+    document.getElementById('globalDropdownMenu')?.remove();
   };
 
-  /* =========================================================
-     CONSTRUCTOR
-     ========================================================= */
+  private keyboardHandler = (event: KeyboardEvent): void => {
+    if (event.key === 'ArrowRight') {
+      this.nextImage();
+    } else if (event.key === 'ArrowLeft') {
+      this.prevImage();
+    } else if (event.key === 'Escape') {
+      document.getElementById('imageViewerModal')?.click();
+    }
+  };
+
   constructor(
     private currencyCoinService: CurrencyCoinService,
-    private _assetService: AssetService,
+    private assetService: AssetService,
     private localStorageService: LocalStorageService,
     public globalService: GlobalService,
     private cacheService: CacheService,
     private loaderService: LoaderService,
   ) {}
 
-  /* =========================================================
-     INITIALIZATION
-     ========================================================= */
-  async ngOnInit() {
-    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_CURRENCY_DATA);
+  // Initialization
+
+  async ngOnInit(): Promise<void> {
     this.currencyPermissions = this.globalService.getModulePermission(ApplicationModules.COIN_NOTE_COLLECTION);
+
     this.columnConfiguration();
 
-    this.typeList = this.localStorageService.getCommonListItems(DdlConfig.COIN_TYPES);
+    this.typeList = this.localStorageService.getCommonListItems(DdlConfig.COIN_TYPES) ?? [];
 
-    if (!this.typeList || this.typeList.length === 0) {
+    if (!this.typeList.length) {
       this.globalService.setValuesInLocalStorage();
+
       setTimeout(() => {
-        this.typeList = this.localStorageService.getCommonListItems(DdlConfig.COIN_TYPES);
+        this.typeList = this.localStorageService.getCommonListItems(DdlConfig.COIN_TYPES) ?? [];
       }, 1000);
     }
 
-    this.globalService.reloadGrid$.subscribe((listName: string) => {
+    this.reloadGridSubscription = this.globalService.reloadGrid$.subscribe(async (listName: string) => {
       if (listName === ApplicationModules.COIN_NOTE_COLLECTION) {
-        this.loadGrid();
+        await this.loadGrid();
         this.applyFilters();
       }
     });
 
-    this.globalService.refreshList$.subscribe(() => {});
-
     await this.loadGrid();
-    this.LoadSummaryGrid();
+    this.loadSummaryGrid();
   }
 
-  /* =========================================================
-     IMAGE BLUR
-     ========================================================= */
-  removeBlur(event: Event) {
+  ngAfterViewInit(): void {
+    document.addEventListener('click', this.documentClickHandler);
+  }
+
+  ngOnDestroy(): void {
+    this.reloadGridSubscription?.unsubscribe();
+
+    document.removeEventListener('click', this.documentClickHandler);
+    document.removeEventListener('keydown', this.keyboardHandler);
+
+    this.stopSlideshow();
+  }
+
+  // Image handling
+
+  removeBlur(event: Event): void {
     const img = event.target as HTMLImageElement;
     img.classList.remove('blur-load');
   }
 
-  /* =========================================================
-     FULLSCREEN IMAGE
-     ========================================================= */
-  openFullscreenImage(imageUrl: string) {
-    this.currentIndex = this.filteredCoinList.findIndex((x) => x.imagePathSasUrl === imageUrl);
+  openFullscreenImage(imageUrl: string): void {
+    this.currentIndex = this.filteredCoinList.findIndex((item) => item.imagePathSasUrl === imageUrl);
 
     if (this.currentIndex === -1) {
       this.currentIndex = 0;
     }
 
-    const modal = new (window as any).bootstrap.Modal(document.getElementById('imageViewerModal'));
+    const modalElement = document.getElementById('imageViewerModal');
+
+    if (!modalElement) {
+      return;
+    }
+
+    const modal = new (window as any).bootstrap.Modal(modalElement);
 
     this.resetZoom();
     modal.show();
     this.enableKeyboard();
   }
 
-  nextImage() {
+  nextImage(): void {
     if (!this.filteredCoinList.length) {
       return;
     }
+
     this.currentIndex = (this.currentIndex + 1) % this.filteredCoinList.length;
+
     this.resetZoom();
   }
 
-  prevImage() {
+  prevImage(): void {
     if (!this.filteredCoinList.length) {
       return;
     }
+
     this.currentIndex = (this.currentIndex - 1 + this.filteredCoinList.length) % this.filteredCoinList.length;
+
     this.resetZoom();
   }
 
-  jumpTo(index: number) {
+  jumpTo(index: number): void {
     this.currentIndex = index;
     this.resetZoom();
   }
 
-  /* =========================================================
-     ZOOM
-     ========================================================= */
-  zoomIn() {
+  // Zoom
+
+  zoomIn(): void {
     this.scale += 0.1;
     this.transformStyle = `scale(${this.scale})`;
   }
 
-  zoomOut() {
+  zoomOut(): void {
     if (this.scale > 0.2) {
       this.scale -= 0.1;
     }
+
     this.transformStyle = `scale(${this.scale})`;
   }
 
-  resetZoom() {
+  resetZoom(): void {
     this.scale = 0.8;
     this.transformStyle = 'scale(0.8)';
   }
 
-  /* =========================================================
-     MOBILE SWIPE
-     ========================================================= */
-  touchStart(event: any) {
+  // Mobile swipe
+
+  touchStart(event: TouchEvent): void {
     this.touchStartX = event.changedTouches[0].screenX;
   }
 
-  touchMove(event: any) {
+  touchMove(event: TouchEvent): void {
     this.touchEndX = event.changedTouches[0].screenX;
   }
 
-  touchEnd() {
+  touchEnd(): void {
     if (this.touchEndX < this.touchStartX - 50) {
       this.nextImage();
-    }
-
-    if (this.touchEndX > this.touchStartX + 50) {
+    } else if (this.touchEndX > this.touchStartX + 50) {
       this.prevImage();
     }
   }
 
-  /* =========================================================
-     KEYBOARD
-     ========================================================= */
-  enableKeyboard() {
-    document.onkeydown = (e: any) => {
-      if (e.key === 'ArrowRight') {
-        this.nextImage();
-      }
-      if (e.key === 'ArrowLeft') {
-        this.prevImage();
-      }
-      if (e.key === 'Escape') {
-        document.getElementById('imageViewerModal')?.click();
-      }
-    };
+  // Keyboard
+
+  enableKeyboard(): void {
+    document.removeEventListener('keydown', this.keyboardHandler);
+    document.addEventListener('keydown', this.keyboardHandler);
   }
 
-  /* =========================================================
-     SLIDESHOW
-     ========================================================= */
-  startSlideshow() {
+  // Slideshow
+
+  startSlideshow(): void {
+    this.stopSlideshow();
     this.slideInterval = setInterval(() => this.nextImage(), 3000);
   }
 
-  stopSlideshow() {
-    clearInterval(this.slideInterval);
+  stopSlideshow(): void {
+    if (this.slideInterval) {
+      clearInterval(this.slideInterval);
+      this.slideInterval = undefined;
+    }
   }
 
-  /* =========================================================
-     DEFAULT RARE COINS
-     ========================================================= */
-  selectDefaultRareCoins() {
-    this.selectedType = [];
-    this.selectedType.push('Indian Rare Coin');
+  // Default rare coins
+
+  selectDefaultRareCoins(): void {
+    this.selectedType = ['Indian Rare Coin'];
     this.lableForTypeDropDown = 'Indian Rare Coin';
     this.applyFilters();
   }
 
-  /* =========================================================
-     RELOAD
-     ========================================================= */
-  async reloadData() {
+  // Reload
+
+  async reloadData(): Promise<void> {
     localStorage.removeItem(NavigationURLs.CURRENCY_LIST);
     localStorage.removeItem(NavigationURLs.CURRENCY_SUMMARY);
     localStorage.removeItem(NavigationURLs.CURRENCY_GALLERY);
 
-    this.LoadSummaryGrid();
     await this.loadGrid();
+    this.loadSummaryGrid();
     this.applyFilters();
   }
 
-  /* =========================================================
-     COLUMN CONFIGURATION
-     ========================================================= */
-  columnConfiguration() {
+  // Column configuration
+
+  columnConfiguration(): void {
     this.columnConfig = [
       {
         title: UIStrings.COLUMN_TITLES.COIN_NOTE_NAME,
@@ -382,7 +380,7 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
         minWidth: 90,
         printWidth: '10%',
         headerFilter: 'number',
-        headerFilterPlaceholder: 'Search by indian value',
+        headerFilterPlaceholder: 'Search by Indian value',
       },
       {
         title: UIStrings.COLUMN_TITLES.OTHER_DETAILS,
@@ -413,18 +411,20 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
         formatter: this.globalService.blobThumbnailFormatter.bind(this.globalService),
         printFormatter: (row: any) => {
           const thumbnailPath = row['thumbnailPathSasUrl'];
+
           if (thumbnailPath) {
             return `
-             <div class="print-thumbnail-wrapper">
-               <img
-                 src="${thumbnailPath}"
-                 class="print-thumbnail-img" />
-             </div>
-           `;
+              <div class="print-thumbnail-wrapper">
+                <img
+                  src="${thumbnailPath}"
+                  class="print-thumbnail-img" />
+              </div>
+            `;
           }
+
           return '';
         },
-        cellClick: (e, cell) => {
+        cellClick: (_event, cell) => {
           const collectionCoinId = cell.getRow().getData()['id'];
           this.currencyCoinDetails(collectionCoinId);
         },
@@ -438,29 +438,25 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
         minWidth: 50,
         maxWidth: 70,
         formatter: this.globalService.hidebuttonFormatter.bind(this.globalService),
-        cellClick: (e, cell) => {
+        cellClick: (_event, cell) => {
           const collectionCoinId = cell.getRow().getData()['id'];
           this.hideCollectionCoin(collectionCoinId);
         },
         headerSort: false,
         print: false,
       },
+      {
+        title: '',
+        field: 'option',
+        minWidth: 50,
+        maxWidth: 70,
+        formatter: this.globalService.threeDotsFormatter.bind(this.globalService),
+        hozAlign: 'center',
+        headerSort: false,
+        print: false,
+      },
     ];
 
-    this.columnConfig.push({
-      title: '',
-      field: 'option',
-      minWidth: 50,
-      maxWidth: 70,
-      formatter: this.globalService.threeDotsFormatter.bind(this.globalService),
-      hozAlign: 'center',
-      headerSort: false,
-      print: false,
-    });
-
-    /* =====================================================
-       SUMMARY COLUMNS
-       ===================================================== */
     this.summaryTableColumnConfig = [
       {
         title: UIStrings.COLUMN_TITLES.COUNTRY,
@@ -477,6 +473,7 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
         sorter: 'alphanum',
         formatter: (cell) => {
           const data = cell.getRow().getData();
+
           return `${data['currencyCode']} (${data['currencySymbol']}) - ${data['currencyName']}`;
         },
         minWidth: 180,
@@ -518,7 +515,7 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
         minWidth: 120,
         printAlign: 'center',
         headerFilter: 'number',
-        headerFilterPlaceholder: 'Search by number of coins & Notes',
+        headerFilterPlaceholder: 'Search by number of coins & notes',
       },
       {
         title: '',
@@ -526,7 +523,7 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
         minWidth: 50,
         maxWidth: 70,
         formatter: this.globalService.hidebuttonFormatter.bind(this.globalService),
-        cellClick: (e, cell) => {
+        cellClick: (_event, cell) => {
           const countryName = cell.getRow().getData()['countryName'];
           this.hideFromSummary(countryName);
         },
@@ -536,341 +533,241 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
     ];
   }
 
-  /* =========================================================
-     AFTER VIEW INIT
-     ========================================================= */
-  ngAfterViewInit() {
-    document.addEventListener('click', (event: Event) => {
-      const target = event.target as HTMLElement;
+  // Options menu
 
-      if (target.closest('.OPTIONS_MENU_THREE_DOTS')) {
-        const button = target.closest('.OPTIONS_MENU_THREE_DOTS') as HTMLElement;
-
-        const rowId = button.getAttribute('data-row-id');
-
-        if (rowId) {
-          const rowData = this.tableData.find((row) => row['id'] == rowId);
-
-          if (rowData) {
-            const menuOptions = this.generateOptionsMenu(rowData);
-
-            this.globalService.showGlobalDropdownMenu(button, menuOptions);
-          }
-        }
-
-        event.stopPropagation();
-      } else {
-        const globalMenu = document.getElementById('globalDropdownMenu');
-
-        if (globalMenu) {
-          globalMenu.remove();
-        }
-      }
-    });
-  }
-
-  /* =========================================================
-     OPTIONS MENU
-     ========================================================= */
-
-  generateOptionsMenu(rowData: Record<string, any>) {
-    const menu: any[] = [];
-
-    menu.push({
-      label: ApplicationConstantHtml.EDIT_LABLE,
-
-      action: () => {
-        this.currencyCoinDetails(rowData['id']);
+  generateOptionsMenu(rowData: Record<string, any>): Array<{ label: string; action: () => void }> {
+    const menu: Array<{ label: string; action: () => void }> = [
+      {
+        label: ApplicationConstantHtml.EDIT_LABLE,
+        action: () => this.currencyCoinDetails(rowData['id']),
       },
-    });
-
-    menu.push({
-      label: ApplicationConstantHtml.DELETE_LABLE,
-
-      action: () => {
-        this.deleteCurrencyCoin(rowData['id'], rowData['assetId']);
+      {
+        label: ApplicationConstantHtml.DELETE_LABLE,
+        action: () => this.deleteCurrencyCoin(rowData['id'], rowData['assetId']),
       },
-    });
+    ];
 
     if (!rowData['isVerified']) {
       menu.push({
         label: ApplicationConstantHtml.APPROVE_LABLE,
-
-        action: () => {
-          this.approveCurrencyCoin(rowData['id']);
-        },
+        action: () => this.approveCurrencyCoin(rowData['id']),
       });
     }
 
     return menu;
   }
 
-  /* =========================================================
-     HIDE RECORDS
-     ========================================================= */
+  // Hide records
 
-  hideFromSummary(countryName: any) {
-    this.filteredSummaryTableData = this.filteredSummaryTableData.filter((item: any) => item.countryName != countryName);
+  hideFromSummary(countryName: string): void {
+    this.filteredSummaryTableData = this.filteredSummaryTableData.filter((item) => item['countryName'] !== countryName);
   }
 
-  hideCollectionCoin(collectionCoinId: any) {
-    this.filteredTableData = this.filteredTableData.filter((item: any) => item.id != collectionCoinId);
+  hideCollectionCoin(collectionCoinId: string | number): void {
+    this.filteredTableData = this.filteredTableData.filter((item) => String(item['id']) !== String(collectionCoinId));
+
+    this.filteredCoinList = this.filteredCoinList.filter((item) => String(item['id']) !== String(collectionCoinId));
   }
 
-  /* =========================================================
-     LOAD GRID
-     ========================================================= */
+  // Load main grid
 
   async loadGrid(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.loading = true;
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_CURRENCY_DATA);
 
-      this.loaderService.showLoader(UIStrings.LOADERS.LOADING_CURRENCY_DATA);
-
+    try {
       const cacheKey = NavigationURLs.CURRENCY_LIST;
-
       const cachedData = this.cacheService.get<any[]>(cacheKey);
 
       if (cachedData) {
         this.tableData = cachedData;
-
-        this.filteredTableData = cachedData;
-
-        this.filteredCoinList = cachedData;
-
-        this.loaderService.hideLoader();
-
-        resolve();
-
+        this.filteredTableData = [...cachedData];
+        this.filteredCoinList = [...cachedData];
         return;
       }
 
-      this.currencyCoinService.getCurrencyCoinList().subscribe({
-        next: (res: any) => {
-          this.tableData = res.data;
+      const result: any = await firstValueFrom(this.currencyCoinService.getCurrencyCoinList());
 
-          this.filteredTableData = res.data;
+      const data = result?.data ?? [];
 
-          this.filteredCoinList = res.data;
+      this.tableData = data;
+      this.filteredTableData = [...data];
+      this.filteredCoinList = [...data];
 
-          this.cacheService.set(cacheKey, res.data);
-
-          this.loading = false;
-
-          this.loaderService.hideLoader();
-
-          resolve();
-        },
-
-        error: (err: any) => {
-          this.loaderService.hideLoader();
-
-          reject(err);
-        },
-      });
-    });
+      this.cacheService.set(cacheKey, data);
+    } catch (error) {
+      console.error('Error loading currency collection:', error);
+      this.toaster?.showMessage('Unable to load currency collection.', 'error');
+    } finally {
+      this.loaderService.hideLoader();
+    }
   }
 
-  /* =========================================================
-     LOAD SUMMARY
-     ========================================================= */
+  // Load summary grid
 
-  LoadSummaryGrid() {
+  loadSummaryGrid(): void {
     const cacheKey = NavigationURLs.CURRENCY_SUMMARY;
-
     const cachedData = this.cacheService.get<any[]>(cacheKey);
 
     if (cachedData) {
       this.summaryTableData = cachedData;
-
-      this.filteredSummaryTableData = cachedData;
-
-      this.loaderService.hideLoader();
-
+      this.filteredSummaryTableData = [...cachedData];
       return;
     }
 
     this.loaderService.showLoader('Loading currency summary...');
 
     this.currencyCoinService.getCurrencyCoinSummary().subscribe({
-      next: (res: any) => {
-        this.summaryTableData = res.data;
+      next: (result: any) => {
+        const data = result?.data ?? [];
 
-        this.filteredSummaryTableData = res.data;
+        this.summaryTableData = data;
+        this.filteredSummaryTableData = [...data];
 
-        this.cacheService.set(cacheKey, res.data);
-
+        this.cacheService.set(cacheKey, data);
         this.loaderService.hideLoader();
       },
-
       error: (error: any) => {
+        console.error('Error loading currency summary:', error);
         this.loaderService.hideLoader();
       },
     });
   }
 
-  /* =========================================================
-     AMOUNT FORMATTER
-     ========================================================= */
+  // Amount formatter
 
-  amountColorFormatter(cell: CellComponent) {
+  amountColorFormatter(cell: CellComponent): string {
     const columnName = cell.getColumn().getField();
-
     const coinData = cell.getRow().getData();
-
-    const columnValue = coinData[columnName];
+    const columnValue = Number(coinData[columnName]);
 
     const formattedValue = new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
     }).format(columnValue);
 
-    if (columnValue > 0) {
-      return `
-        <span style="font-weight:bold">
-          ${formattedValue}
-        </span>
-      `;
+    if (columnValue !== 0) {
+      return `<span style="font-weight:bold">${formattedValue}</span>`;
     }
 
-    if (columnValue < 0) {
-      return `
-        <span style="font-weight:bold">
-          ${formattedValue}
-        </span>
-      `;
-    }
-
-    return `<span></span>`;
+    return '<span></span>';
   }
 
-  /* =========================================================
-     SEARCH
-     ========================================================= */
+  // Search
 
-  filterGridSearchText(event: any) {
-    this.searchText = event.target.value.toLowerCase();
+  filterGridSearchText(event: Event): void {
+    this.searchText = (event.target as HTMLInputElement).value.toLowerCase();
 
     this.applyFilters();
   }
 
-  /* =========================================================
-     DETAILS
-     ========================================================= */
+  // Details
 
-  currencyCoinDetails(data: any) {
+  currencyCoinDetails(data: string): void {
     this.currencyCoinDetailsComponent.openDetailsPopup(data);
 
     setTimeout(() => {
-      const btn = document.querySelector('#openDetailsButton') as HTMLElement | null;
+      const button = document.querySelector('#openDetailsButton') as HTMLElement | null;
 
-      if (btn) {
-        btn.click();
+      if (button) {
+        button.click();
       } else {
         console.error('openDetailsButton not found');
       }
     }, 120);
   }
 
-  /* =========================================================
-     APPROVE
-     ========================================================= */
+  // Approve
 
-  approveCurrencyCoin(data: any) {
+  approveCurrencyCoin(data: string): void {
     this.currencyCoinService.approveCurrencyCoin(data).subscribe({
-      next: (res: any) => {
+      next: () => {
         this.toaster.showMessage('Record Approved Successfully.', 'success');
 
         this.reloadData();
       },
-
       error: (error: any) => {
-        this.loaderService.hideLoader();
+        console.error('Error approving currency coin:', error);
+        this.toaster.showMessage('Unable to approve record.', 'error');
       },
     });
   }
 
-  /* =========================================================
-     DELETE
-     ========================================================= */
+  // Delete
 
-  deleteCurrencyCoin(currencyCoinId: string, assetId: string) {
-    if (currencyCoinId) {
-      this.id = currencyCoinId;
-
-      this.assetId = assetId;
-
-      this.confirmationDialog.openConfirmationPopup(
-        'Confirmation',
-        'Are you sure you want to delete this currencyCoin? This action cannot be undone.',
-      );
+  deleteCurrencyCoin(currencyCoinId: string, assetId: string): void {
+    if (!currencyCoinId) {
+      return;
     }
+
+    this.id = currencyCoinId;
+    this.assetId = assetId;
+
+    this.confirmationDialog.openConfirmationPopup(
+      'Confirmation',
+      'Are you sure you want to delete this currency coin? This action cannot be undone.',
+    );
   }
 
-  /* =========================================================
-     CONFIRM DELETE
-     ========================================================= */
+  // Confirm delete
 
-  handleConfirmResult(isConfirmed: boolean) {
+  handleConfirmResult(isConfirmed: boolean): void {
     if (!isConfirmed) {
       return;
     }
 
     if (this.assetId) {
-      this._assetService.deleteAsset(this.assetId).subscribe({
-        next: (res: any) => {
-          this.toaster.showMessage('asset deleted successfully.', 'success');
+      this.assetService.deleteAsset(this.assetId).subscribe({
+        next: () => {
+          this.toaster.showMessage('Asset deleted successfully.', 'success');
         },
-
         error: (error: any) => {
+          console.error('Error deleting asset:', error);
           this.toaster.showMessage('Failed to delete the asset.', 'error');
         },
       });
     }
 
     this.currencyCoinService.deleteCurrencyCoin(this.id).subscribe({
-      next: (res: any) => {
+      next: () => {
         this.toaster.showMessage('Record Deleted Successfully.', 'success');
 
         this.reloadData();
       },
-
       error: (error: any) => {
-        this.loaderService.hideLoader();
+        console.error('Error deleting currency coin:', error);
+        this.toaster.showMessage('Unable to delete record.', 'error');
       },
     });
   }
 
-  /* =========================================================
-     FILTERS
-     ========================================================= */
+  // Filters
 
-  applyFilters() {
-    const filtered = this.tableData.filter((item: any) => {
-      const matchesCoinName = item.coinNoteName?.toLowerCase().includes(this.searchText);
+  applyFilters(): void {
+    const filtered = this.tableData.filter((item) => {
+      const matchesCoinName = item['coinNoteName']?.toLowerCase().includes(this.searchText);
 
-      const matchesCountryName = item.countryName?.toLowerCase().includes(this.searchText);
+      const matchesCountryName = item['countryName']?.toLowerCase().includes(this.searchText);
 
-      const matchesCurrencyType = item.currencyCoinType?.toLowerCase().includes(this.searchText);
+      const matchesCurrencyType = item['currencyCoinType']?.toLowerCase().includes(this.searchText);
 
-      const matchesActulaValue = item.actualValue?.toString()?.toLowerCase().includes(this.searchText);
+      const matchesActualValue = item['actualValue']?.toString()?.toLowerCase().includes(this.searchText);
 
-      const matchesIndianValue = item.indianValue?.toString()?.toLowerCase().includes(this.searchText);
+      const matchesIndianValue = item['indianValue']?.toString()?.toLowerCase().includes(this.searchText);
 
-      const matchesDescription = item.description?.toLowerCase().includes(this.searchText);
+      const matchesDescription = item['description']?.toLowerCase().includes(this.searchText);
 
-      const matchesGeneratedDescription = item.generatedDescription?.toLowerCase().includes(this.searchText);
+      const matchesGeneratedDescription = item['generatedDescription']?.toLowerCase().includes(this.searchText);
 
-      const matchesExtractedText = item.extractedText?.toLowerCase().includes(this.searchText);
+      const matchesExtractedText = item['extractedText']?.toLowerCase().includes(this.searchText);
 
-      const matchesCountry = this.selectedCountry.length === 0 || this.selectedCountry.includes(item.countryName);
+      const matchesCountry = this.selectedCountry.length === 0 || this.selectedCountry.includes(item['countryName']);
 
-      const matchesType = this.selectedType.length === 0 || this.selectedType.includes(item.currencyCoinType);
+      const matchesType = this.selectedType.length === 0 || this.selectedType.includes(item['currencyCoinType']);
 
       return (
         (matchesCoinName ||
           matchesCountryName ||
-          matchesActulaValue ||
+          matchesActualValue ||
           matchesIndianValue ||
           matchesDescription ||
           matchesGeneratedDescription ||
@@ -882,29 +779,26 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
     });
 
     this.filteredTableData = filtered;
+    this.filteredCoinList = filtered;
 
-    this.filteredCoinList = filtered as any[];
+    // Summary filters
 
-    /* =====================================================
-       SUMMARY FILTER
-       ===================================================== */
+    this.filteredSummaryTableData = this.summaryTableData.filter((item) => {
+      const matchesCountryName = item['countryName']?.toLowerCase().includes(this.searchText);
 
-    const filteredSummary = this.summaryTableData.filter((item: any) => {
-      const matchesCountryName = item.countryName?.toLowerCase().includes(this.searchText);
+      const matchesCurrencyName = item['currencyName']?.toLowerCase().includes(this.searchText);
 
-      const matchesCurrencyName = item.currencyName?.toLowerCase().includes(this.searchText);
+      const matchesCurrencyCode = item['currencyCode']?.toLowerCase().includes(this.searchText);
 
-      const matchesCurrencyCode = item.currencyCode?.toLowerCase().includes(this.searchText);
+      const matchesCurrencySymbol = item['currencySymbol']?.toLowerCase().includes(this.searchText);
 
-      const matchesCurrencySymbol = item.currencySymbol?.toLowerCase().includes(this.searchText);
+      const matchesCoinCount = String(item['numberOfCoins']) === this.searchText;
 
-      const matchesCoinCount = item.numberOfCoins == this.searchText;
+      const matchesNoteCount = String(item['numberOfNotes']) === this.searchText;
 
-      const matchesNoteCount = item.numberOfNotes == this.searchText;
+      const matchesTotalCount = String(item['total']) === this.searchText;
 
-      const matchesTotalCount = item.total == this.searchText;
-
-      const matchesCountry = this.selectedCountry.length === 0 || this.selectedCountry.includes(item.countryName);
+      const matchesCountry = this.selectedCountry.length === 0 || this.selectedCountry.includes(item['countryName']);
 
       return (
         (matchesCountryName ||
@@ -917,43 +811,35 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
         matchesCountry
       );
     });
-
-    this.filteredSummaryTableData = filteredSummary;
   }
 
-  /* =========================================================
-     TYPE FILTER
-     ========================================================= */
+  // Type filter
 
-  toggleAllTypeCheck(event: Event) {
+  toggleAllTypeCheck(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
 
-    if (checked) {
-      this.selectedType = this.typeList.map((m: any) => m.listItemName);
-    } else {
-      this.selectedType = [];
-    }
+    this.selectedType = checked ? this.typeList.map((item: any) => item.listItemName) : [];
 
     this.getTypeDropdownLabel();
-
     this.applyFilters();
   }
 
-  toggleTypeCheck(event: Event, typeName: string) {
+  toggleTypeCheck(event: Event, typeName: string): void {
     const checked = (event.target as HTMLInputElement).checked;
 
     if (checked) {
-      this.selectedType.push(typeName);
+      if (!this.selectedType.includes(typeName)) {
+        this.selectedType.push(typeName);
+      }
     } else {
-      this.selectedType = this.selectedType.filter((m) => m !== typeName);
+      this.selectedType = this.selectedType.filter((item) => item !== typeName);
     }
 
     this.getTypeDropdownLabel();
-
     this.applyFilters();
   }
 
-  getTypeDropdownLabel() {
+  getTypeDropdownLabel(): void {
     if (this.selectedType.length === 0) {
       this.lableForTypeDropDown = '';
     } else if (this.selectedType.length === this.typeList.length) {
@@ -963,50 +849,10 @@ export class CurrencyCoinComponent implements OnInit, OnDestroy {
     }
   }
 
-  /* =========================================================
-     TAB CHANGE
-     ========================================================= */
+  // Tab change
 
-  setView(mode: 'grid' | 'gallery' | 'summary' | 'news' | 'owner') {
-    switch (mode) {
-      case 'grid':
-        this.selectedTab = CollectionTabs.DATA_VIEW;
-
-        break;
-
-      case 'gallery':
-        this.selectedTab = CollectionTabs.GALLERY_VIEW;
-
-        break;
-
-      case 'summary':
-        this.selectedTab = CollectionTabs.SUMMARY_VIEW;
-
-        break;
-
-      case 'news':
-        this.selectedTab = CollectionTabs.NEWS_VIEW;
-
-        break;
-
-      case 'owner':
-        this.selectedTab = CollectionTabs.OWNER_VIEW;
-
-        break;
-    }
-
+  setView(mode: CollectionTabs): void {
     this.viewMode = mode;
-  }
-
-  /* =========================================================
-     DESTROY
-     ========================================================= */
-
-  ngOnDestroy() {
-    this.loaderService.hideLoader();
-
-    this.stopSlideshow();
-
-    document.onkeydown = null;
+    this.selectedTab = mode;
   }
 }

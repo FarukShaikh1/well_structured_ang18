@@ -3,10 +3,10 @@
   <div class="d-flex align-items-center justify-content-between mb-3">
     <h4 class="mb-0">Family Tree</h4>
     <div class="d-flex gap-2">
-      <button class="btn btn-sm btn-outline-primary" (click)="toggleAddPersonForm()">
+      <button class="grid-action-btn" (click)="toggleAddPersonForm()">
         {{ showAddPersonForm ? 'Cancel' : '+ Add Person' }}
       </button>
-      <button class="btn btn-sm btn-outline-secondary" [disabled]="!selectedPerson" (click)="toggleAddRelationshipForm()">
+      <button class="grid-action-btn" [disabled]="!selectedPerson" (click)="toggleAddRelationshipForm()">
         {{ showAddRelationshipForm ? 'Cancel' : '+ Add Relationship' }}
       </button>
     </div>

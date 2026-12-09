@@ -1,13 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ActionConstant, ApplicationModules, NavigationURLs } from '../../../utils/application-constants';
+import { Subscription, firstValueFrom } from 'rxjs';
+
+import { ActionConstant, ApplicationModules, NavigationURLs, UIStrings } from '../../../utils/application-constants';
+
 import { DateUtils } from '../../../utils/date-utils';
 import { SafeUrlPipe } from '../../common/safe-url.pipe';
 import { TruncatePipe } from '../../common/truncate.pipe';
+
 import { DocumentService } from '../../services/document/document.service';
 import { GlobalService } from '../../services/global/global.service';
+import { LoaderService } from '../../services/loader/loader.service';
+
 import { DocumentsUploadComponent } from '../document-upload/documents-upload.component';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog.component';
 import { SiteUnderDevelopmentComponent } from '../shared/site-under-development/site-under-development.component';
@@ -29,123 +35,178 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   templateUrl: './documents.component.html',
   styleUrl: './documents.component.css',
 })
-export class DocumentsComponent {
-  @ViewChild(DocumentsUploadComponent) uploadComponent!: DocumentsUploadComponent;
-  @ViewChild(ToasterComponent) toaster!: ToasterComponent;
+export class DocumentsComponent implements OnInit, OnDestroy {
+  @ViewChild(DocumentsUploadComponent)
+  uploadComponent!: DocumentsUploadComponent;
+
+  @ViewChild(ToasterComponent)
+  toaster!: ToasterComponent;
 
   @ViewChild(ConfirmationDialogComponent, { static: false })
   confirmationDialog!: ConfirmationDialogComponent;
+
+  private reloadSubscription?: Subscription;
+
   docId: any;
+  userId = '';
+
+  documentList: any[] = [];
+  filteredDocumentList: any[] = [];
+
+  searchText = '';
+
+  loading = false;
+  loadingAllDocuments = false;
+
+  hasMoreDocuments = true;
+  allDocumentsLoaded = false;
+
+  selectedFile: File | null = null;
+  selectedDocument: any = null;
+
+  ActionConstant = ActionConstant;
+
+  previewUrl: string | null = null;
+  previewFileName = '';
+  previewContentType = '';
+  showPreview = false;
+
+  DateUtils = DateUtils;
+
   constructor(
     private documentService: DocumentService,
     public globalService: GlobalService,
     private router: Router,
+    private loaderService: LoaderService,
   ) {}
 
-  userId = ''; // populate from authentication token or parent component
-  documentList: any;
-  filteredDocumentList: any;
-  // documents: DocumentItem[] = [];
-  searchText = '';
-  loading = false;
-  selectedFile: File | null = null;
-  ActionConstant = ActionConstant;
-  // preview
-  previewUrl: string | null = null; // blob or SAS url
-  previewFileName = '';
-  previewContentType = '';
-  showPreview = false;
-  DateUtils = DateUtils;
+  async ngOnInit(): Promise<void> {
+    this.userId = localStorage.getItem('userId') || '';
 
-  async ngOnInit() {
-    // set userId from your auth service or localStorage
-    // this.userId = authService.currentUserId();
-    this.userId = localStorage.getItem('userId') || ''; // example
-    await this.loadDocuments();
-    this.globalService.reloadGrid$.subscribe((listName: string) => {
+    // Load only the first document initially.
+    await this.loadFirstDocument();
+
+    // Reload the first document when the document module is refreshed.
+    this.reloadSubscription = this.globalService.reloadGrid$.subscribe((listName: string) => {
       if (listName === ApplicationModules.DOCUMENT) {
-        this.loadDocuments();
+        this.resetDocumentList();
+        this.loadFirstDocument();
       }
     });
   }
 
-  async loadDocuments() {
+  /**
+   * Loads only the first document during initial page loading.
+   */
+  async loadFirstDocument(): Promise<void> {
     this.loading = true;
+    this.loaderService.showLoader(UIStrings.LOADERS.LOADING_DOCUMENTS);
+
     try {
-      await this.documentService.getDocumentList().subscribe({
-        next: (data: any) => {
-          this.documentList = data.data;
-          this.filteredDocumentList = data.data;
-        },
-        error: (error: any) => {
-          console.error('Error fetching documents', error);
-        },
-      });
+      const response: any = await firstValueFrom(this.documentService.getSingleDocument());
+      const firstDocument = response?.data;
+
+      this.documentList = firstDocument ? firstDocument : [];
+      this.filteredDocumentList = this.documentList;
+      console.log('this.filteredDocumentList : ', this.filteredDocumentList);
+
+      this.applyFilter();
+
+      this.hasMoreDocuments = !!firstDocument;
+      this.allDocumentsLoaded = false;
+    } catch (error) {
+      console.error('Error fetching first document', error);
+      this.documentList = [];
+      this.filteredDocumentList = [];
     } finally {
       this.loading = false;
+      this.loaderService.hideLoader();
     }
   }
 
-  applyFilter() {
-    if (!this.searchText) {
-      this.filteredDocumentList = this.documentList;
+  /**
+   * Loads all documents only when the user clicks the button.
+   */
+  async loadAllDocuments(): Promise<void> {
+    if (this.loadingAllDocuments || this.allDocumentsLoaded) {
       return;
     }
+
+    this.loadingAllDocuments = true;
+
+    try {
+      const response: any = await firstValueFrom(this.documentService.getDocumentList());
+
+      const documents = response?.data ?? [];
+
+      // Assumption: getAllDocuments() returns ALL documents,
+      // including the first document.
+      this.documentList = documents;
+
+      this.allDocumentsLoaded = true;
+      this.hasMoreDocuments = false;
+
+      this.applyFilter();
+    } catch (error) {
+      console.error('Error fetching all documents', error);
+    } finally {
+      this.loadingAllDocuments = false;
+    }
+  }
+
+  /**
+   * Resets the list when documents are uploaded or deleted.
+   */
+  resetDocumentList(): void {
+    this.documentList = [];
+    this.filteredDocumentList = [];
+    this.searchText = '';
+
+    this.hasMoreDocuments = true;
+    this.allDocumentsLoaded = false;
+  }
+
+  applyFilter(): void {
+    if (!this.searchText?.trim()) {
+      this.filteredDocumentList = [...this.documentList];
+      return;
+    }
+
+    const searchValue = this.searchText.toLowerCase().trim();
+
     this.filteredDocumentList = this.documentList.filter(
       (doc: any) =>
-        doc.uploadedFileName?.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        doc.documentName?.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        doc.keywords?.toLowerCase().includes(this.searchText.toLowerCase()),
+        doc.uploadedFileName?.toLowerCase().includes(searchValue) ||
+        doc.documentName?.toLowerCase().includes(searchValue) ||
+        doc.keywords?.toLowerCase().includes(searchValue),
     );
   }
 
-  onSearchEnter() {
-    this.loadDocuments();
+  onSearchEnter(): void {
+    this.applyFilter();
   }
 
-  selectedDocument: any = null;
-
-  openNewDocument() {
-    this.selectedDocument = null; // ADD mode
+  openNewDocument(): void {
+    this.selectedDocument = null;
   }
 
-  editDocument(doc: any) {
-    this.selectedDocument = { ...doc }; // EDIT mode
+  editDocument(doc: any): void {
+    this.selectedDocument = { ...doc };
   }
 
-  onDocumentSaved() {
-    this.loadDocuments(); // reload list
+  onDocumentSaved(): void {
+    this.resetDocumentList();
+    this.loadFirstDocument();
   }
 
-  async openPreview(doc: any) {
+  async openPreview(doc: any): Promise<void> {
     this.router.navigate([NavigationURLs.UNDER_DEVELOPMENT]);
-
-    // this.previewFileName = doc.uploadedFileName;
-    // this.previewContentType = doc.contentType;
-
-    // // Force inline display (prevents auto download)
-    // const inlineUrl = doc.originalPathSasUrl + "&response-content-disposition=inline";
-
-    // this.previewUrl = inlineUrl;
-    // console.log('this.previewUrl : ', this.previewUrl);
-
-    // this.showPreview = true;
   }
 
-  // async download(doc: any) {
-  //   const disposition = encodeURIComponent(`attachment;filename=hello.png`);
-
-  //   const downloadUrl = `${doc.originalPath}&response-content-disposition=${disposition}`;
-  //   console.log('downloadURL : ', downloadUrl);
-  //   this.triggerBrowserDownload(downloadUrl, 'hello.png');
-  // }
-
-  async download(doc: any) {
-    await this.documentService.getDownloadUrl(doc.id, doc.uploadedFileName).subscribe({
+  async download(doc: any): Promise<void> {
+    this.documentService.getDownloadUrl(doc.id, doc.uploadedFileName).subscribe({
       next: (response: any) => {
         const url = response.data;
-        console.log('url : ', url);
-
         this.triggerBrowserDownload(url, doc.uploadedFileName);
       },
       error: (error: any) => {
@@ -154,59 +215,79 @@ export class DocumentsComponent {
     });
   }
 
-  async deleteDocument(docId: any) {
-    if (docId) {
-      this.docId = docId;
-      if (!confirm('Delete this entry?')) return;
-      this.handleConfirmResult(true);
-      // this.confirmationDialog.openConfirmationPopup(
-      //   "Confirmation",
-      //   "Are you sure you want to delete this document? This action cannot be undone."
-      // );
+  deleteDocument(docId: any): void {
+    if (!docId) {
+      return;
     }
+
+    this.docId = docId;
+
+    if (!confirm('Delete this entry?')) {
+      return;
+    }
+
+    this.handleConfirmResult(true);
   }
 
-  handleConfirmResult(isConfirmed: boolean) {
-    if (isConfirmed) {
-      this.documentService.deleteDocument(this.docId).subscribe({
-        next: (res: any) => {
-          this.toaster.showMessage('Record Deleted Successfully.', 'success');
-          this.loadDocuments();
-        },
-        error: (error: any) => {},
-      });
+  handleConfirmResult(isConfirmed: boolean): void {
+    if (!isConfirmed) {
+      return;
     }
-  }
-  private triggerBrowserDownload(url: string, filename: string) {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.target = '_blank';
-    a.click();
-    a.remove();
+
+    this.documentService.deleteDocument(this.docId).subscribe({
+      next: () => {
+        this.toaster.showMessage('Record Deleted Successfully.', 'success');
+
+        this.resetDocumentList();
+        this.loadFirstDocument();
+      },
+      error: (error: any) => {
+        console.error('Error deleting document', error);
+      },
+    });
   }
 
-  closePreview() {
+  private triggerBrowserDownload(url: string, filename: string): void {
+    const anchor = document.createElement('a');
+
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.target = '_blank';
+
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  }
+
+  closePreview(): void {
     this.showPreview = false;
     this.previewUrl = null;
   }
 
-  removeBlur(event: Event) {
+  removeBlur(event: Event): void {
     const img = event.target as HTMLImageElement;
     img.classList.remove('blur-load');
   }
 
-  // utility to show human-readable size
-  humanSize(bytes: number) {
-    if (!bytes) return '-';
-    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    let i = 0;
-    let value = bytes;
-    while (value >= 1024 && i < units.length - 1) {
-      value /= 1024;
-      i++;
+  humanSize(bytes: number): string {
+    if (!bytes) {
+      return '-';
     }
-    return `${value.toFixed(1)} ${units[i]}`;
+
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+
+    let index = 0;
+    let value = bytes;
+
+    while (value >= 1024 && index < units.length - 1) {
+      value /= 1024;
+      index++;
+    }
+
+    return `${value.toFixed(1)} ${units[index]}`;
+  }
+
+  ngOnDestroy(): void {
+    this.reloadSubscription?.unsubscribe();
   }
 }

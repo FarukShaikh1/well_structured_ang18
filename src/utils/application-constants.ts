@@ -434,5 +434,7 @@ export const UIStrings = {
     LOADING_CREDENTIAL: 'Loading data for credentials...',
     LOADING_DAILY_ROUTINE: 'Loading data for daily routine...',
     LOADING_MONTHLY_BUDGET: 'Loading data for monthly budget...',
+    LOADING_SINGLE_DOCUMENT: 'Loading single document...',
+    LOADING_DOCUMENTS: 'Loading documents...',
   },
 };

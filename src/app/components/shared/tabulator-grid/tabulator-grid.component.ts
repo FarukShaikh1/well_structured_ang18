@@ -128,6 +128,9 @@ export class TabulatorGridComponent implements OnChanges, OnDestroy {
       };
     });
   }
+  calculatePageHeight(): number {
+    return window.innerHeight - 200;
+  }
   private drawTable(changes: SimpleChanges): void {
     if (this.gridClosing || !this.columnConfig) {
       return;
@@ -143,7 +146,7 @@ export class TabulatorGridComponent implements OnChanges, OnDestroy {
         layout: 'fitColumns',
 
         // responsiveLayout: "collapse",
-        height: '530',
+        height: this.calculatePageHeight(),
         maxHeight: '100%',
         pagination: true,
         paginationMode: 'local',
