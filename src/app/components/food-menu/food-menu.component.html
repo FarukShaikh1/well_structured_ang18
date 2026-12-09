@@ -35,13 +35,21 @@
         </div>
       </div>
 
-      <input type="text" placeholder="Search" (keyup)="search($event)" class="form-control form-control-lg" />
-      <button type="button" class="btn btn-outline-danger grid-action-btn" (click)="printFoodMenu()" title="Print / Save as PDF">
+      <input type="text" placeholder="Search" (keyup)="search($event)" class="form-control form-control-lg d-none d-md-block" />
+      <button type="button" class="btn btn-outline-danger grid-action-btn d-md-block" (click)="printFoodMenu()" title="Print / Save as PDF">
         <i class="bi bi-file-earmark-pdf"></i>
         <span>PDF</span>
       </button>
     </div>
   </div>
+  <div class="row d-md-none">
+    <div class="col-12 mb-2">
+      <div class="d-flex text-end justify-content-end">
+        <input type="text" placeholder="Search" (keyup)="search($event)" class="form-control form-control-lg" />
+      </div>
+    </div>
+  </div>
+
   <!-- ONLY THIS SECTION WILL PRINT -->
   <div id="food-menu-print">
     <h2 class="print-only">Food Menu</h2>

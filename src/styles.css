@@ -2402,7 +2402,6 @@ textarea {
   }
 
   .grid-action-btn {
-    min-width: 40px;
     flex: 1 1 auto;
   }
 
@@ -2488,6 +2487,7 @@ textarea {
 
   .grid-action-btn {
     min-height: 38px;
+    min-width: 0;
   }
 
   .search-holder.d-flex .search-text-holder,
