@@ -1,36 +1,48 @@
 <div class="app-tabs-container">
-  <!-- Tabs -->
+  <!-- ================= TABS ================= -->
   <div class="app-tabs">
+    <!-- Pending Approval -->
     @if (pendingApprovalsModulePermissions.view) {
-      <button type="button" class="app-tab" [class.active]="activeTab === 'approval'" (click)="activeTab = 'approval'">
+      <button type="button" class="app-tab" [class.active]="activeTab === UserTabs.PENDING_USERS" (click)="setActiveTab(UserTabs.PENDING_USERS)">
         <i class="bi bi-person-check"></i>
-        <span>Pending Approval</span>
+        <span>{{ UserTabs.PENDING_USERS }}</span>
       </button>
     }
+
+    <!-- Active Users -->
     @if (activeUserModulePermissions.view) {
-      <button type="button" class="app-tab" [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">
+      <button type="button" class="app-tab" [class.active]="activeTab === UserTabs.ACTIVE_USERS" (click)="setActiveTab(UserTabs.ACTIVE_USERS)">
         <i class="bi bi-people"></i>
-        <span>Active Users</span>
+        <span>{{ UserTabs.ACTIVE_USERS }}</span>
       </button>
     }
+
+    <!-- User Permissions -->
     @if (permissionModulePermissions.view) {
-      <button type="button" class="app-tab" [class.active]="activeTab === 'permissions'" (click)="activeTab = 'permissions'">
+      <button
+        type="button"
+        class="app-tab"
+        [class.active]="activeTab === UserTabs.USER_PERMISSIONS"
+        (click)="setActiveTab(UserTabs.USER_PERMISSIONS)"
+      >
         <i class="bi bi-shield-lock"></i>
-        <span>User Permissions</span>
+        <span>{{ UserTabs.USER_PERMISSIONS }}</span>
       </button>
     }
+
+    <!-- Settings -->
     @if (settingsModulePermissions.view) {
-      <button type="button" class="app-tab" [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">
-        <i class="bi bi-shield-lock"></i>
-        <span>Settings</span>
+      <button type="button" class="app-tab" [class.active]="activeTab === UserTabs.SETTINGS" (click)="setActiveTab(UserTabs.SETTINGS)">
+        <i class="bi bi-gear"></i>
+        <span>{{ UserTabs.SETTINGS }}</span>
       </button>
     }
   </div>
 
-  <!-- Tab Content -->
+  <!-- ================= TAB CONTENT ================= -->
   <div class="app-tab-content">
-    <!-- Available Users -->
-    @if (activeTab === 'users' && activeUserModulePermissions.view) {
+    <!-- Active Users -->
+    @if (activeTab === UserTabs.ACTIVE_USERS && activeUserModulePermissions.view) {
       <app-tabulator-grid
         [tableData]="filteredTableData"
         [columnConfig]="columnConfig"
@@ -38,33 +50,32 @@
         [paginationSize]="paginationSize"
         [filterColumns]="filterColumns"
         [allowCSVExport]="allowCSVExport"
-        [isLoading]="isGridLoading"
         [loadingText]="'Loading users...'"
         [allowPrint]="allowPrint"
         [allowAdd]="allowAdd"
         (addClicked)="openDayDetailsPopup('')"
         [allowRefresh]="allowRefresh"
         (refreshClicked)="refreshData()"
-        [gridName]="'Available Users'"
-      >
-      </app-tabulator-grid>
+        gridName="Available Users"
+      ></app-tabulator-grid>
     }
 
     <!-- User Permissions -->
-    @if (activeTab === 'permissions' && permissionModulePermissions.view) {
+    @if (activeTab === UserTabs.USER_PERMISSIONS && permissionModulePermissions.view) {
       <div class="tab-component-wrapper">
         <app-user-permission></app-user-permission>
       </div>
     }
 
-    <!-- Users For Approval -->
-    @if (activeTab === 'approval' && pendingApprovalsModulePermissions.view) {
+    <!-- Pending Approval -->
+    @if (activeTab === UserTabs.PENDING_USERS && pendingApprovalsModulePermissions.view) {
       <div class="tab-component-wrapper">
         <app-user-registration-approval></app-user-registration-approval>
       </div>
     }
 
-    @if (activeTab === 'settings' && settingsModulePermissions.view) {
+    <!-- Settings -->
+    @if (activeTab === UserTabs.SETTINGS && settingsModulePermissions.view) {
       <div class="tab-component-wrapper">
         <app-settings></app-settings>
       </div>
@@ -72,14 +83,14 @@
   </div>
 </div>
 
-<!-- Common Components -->
-
+<!-- ================= COMMON COMPONENTS ================= -->
 <app-toaster></app-toaster>
 <app-day-details></app-day-details>
 <app-user-details></app-user-details>
-<app-confirmation-dialog (outputAction)="handleConfirmResult($event)"> </app-confirmation-dialog>
 
-<!-- Hidden modal buttons -->
+<app-confirmation-dialog (outputAction)="handleConfirmResult($event)"></app-confirmation-dialog>
+
+<!-- ================= HIDDEN MODAL BUTTONS ================= -->
 <button id="openDayDetailsButton" type="button" data-bs-toggle="modal" data-bs-target="#detailsPopup" style="display: none"></button>
 
 <button id="openUserDetailsButton" type="button" data-bs-toggle="modal" data-bs-target="#userDetailsPopup" style="display: none"></button>

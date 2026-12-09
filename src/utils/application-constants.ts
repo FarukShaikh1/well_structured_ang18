@@ -85,6 +85,20 @@ export enum TransactionTabs {
   MONTHLY_BUDGET = 'Monthly Budget',
 }
 
+export enum UserTabs {
+  PENDING_USERS = 'Pending Approval',
+  ACTIVE_USERS = 'Active Users',
+  USER_PERMISSIONS = 'User Permissions',
+  SETTINGS = 'Settings',
+}
+
+export enum ConfigurationTabs {
+  ACCOUNT = 'Accounts',
+  OCCASION_TYPE = 'Occasion Types',
+  RELATION = 'Relations',
+  TRANSACTION_CATEGORY = 'Transaction Categories',
+}
+
 export enum PlanTabs {
   FOOD_MENU = 'Food Menu',
   DAILY_ROUTINE = 'Daily Routine',
