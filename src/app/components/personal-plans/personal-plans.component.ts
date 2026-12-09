@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 
-import { ApplicationModules } from '../../../utils/application-constants';
+import { ApplicationModules, PlanTabs } from '../../../utils/application-constants';
 import { GlobalService } from '../../services/global/global.service';
 import { BudgetComponent } from '../budget/budget.component';
 import { CredentialsComponent } from '../credentials/credentials.component';
@@ -24,7 +24,7 @@ export class SelfDataComponent implements OnInit {
   dailyRoutineModulePermissions: any;
   monthlyBudgetModulePermissions: any;
   credentialModulePermissions: any;
-
+  PlanTabs = PlanTabs;
   constructor(private globalService: GlobalService) {}
 
   ngOnInit() {
@@ -36,12 +36,12 @@ export class SelfDataComponent implements OnInit {
   /**
    * Active tab
    */
-  activeTab: 'routine' | 'budget' | 'credentials' | 'food-menu' = 'food-menu';
+  activeTab: PlanTabs.DAILY_ROUTINE | PlanTabs.MONTHLY_BUDGET | PlanTabs.IMPORTANT_CREDENTIALS | PlanTabs.FOOD_MENU = PlanTabs.FOOD_MENU;
 
   /**
    * Change active tab
    */
-  setActiveTab(tab: 'routine' | 'budget' | 'credentials' | 'food-menu'): void {
+  setActiveTab(tab: PlanTabs): void {
     this.activeTab = tab;
   }
 }

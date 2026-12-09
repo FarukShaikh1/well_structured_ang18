@@ -148,9 +148,9 @@ export class TransactionComponent implements OnInit, OnDestroy {
   }
 
   monthlyBudget(): void {
-    this.activeTab = TransactionTabs.EXPENSE_BUDGET;
+    this.activeTab = TransactionTabs.MONTHLY_BUDGET;
 
-    this.selectedTab = TransactionTabs.EXPENSE_BUDGET;
+    this.selectedTab = TransactionTabs.MONTHLY_BUDGET;
   }
 
   /**

@@ -4,61 +4,72 @@
        ========================================================= -->
   <div class="app-tabs">
     <!-- Food Menu -->
-    @if (foodMenuModulePermissions.view) {
-      <button type="button" class="app-tab" [class.active]="activeTab === 'food-menu'" (click)="setActiveTab('food-menu')">
+    @if (foodMenuModulePermissions?.view) {
+      <button type="button" class="app-tab" [class.active]="activeTab === PlanTabs.FOOD_MENU" (click)="setActiveTab(PlanTabs.FOOD_MENU)">
         <i class="bi bi-egg-fried"></i>
-        <span>Food Menu</span>
+        <span>{{ PlanTabs.FOOD_MENU }}</span>
       </button>
     }
-    <!-- Routine -->
-    @if (dailyRoutineModulePermissions.view) {
-      <button type="button" class="app-tab" [class.active]="activeTab === 'routine'" (click)="setActiveTab('routine')">
+
+    <!-- Daily Routine -->
+    @if (dailyRoutineModulePermissions?.view) {
+      <button type="button" class="app-tab" [class.active]="activeTab === PlanTabs.DAILY_ROUTINE" (click)="setActiveTab(PlanTabs.DAILY_ROUTINE)">
         <i class="bi bi-calendar-check"></i>
-        <span>Daily Routine</span>
+        <span>{{ PlanTabs.DAILY_ROUTINE }}</span>
       </button>
     }
 
-    <!-- Budget -->
-    @if (monthlyBudgetModulePermissions.view) {
-      <button type="button" class="app-tab" [class.active]="activeTab === 'budget'" (click)="setActiveTab('budget')">
+    <!-- Monthly Budget -->
+    @if (monthlyBudgetModulePermissions?.view) {
+      <button type="button" class="app-tab" [class.active]="activeTab === PlanTabs.MONTHLY_BUDGET" (click)="setActiveTab(PlanTabs.MONTHLY_BUDGET)">
         <i class="bi bi-wallet2"></i>
-        <span>Monthly Budget</span>
+        <span>{{ PlanTabs.MONTHLY_BUDGET }}</span>
       </button>
     }
-    <!-- Credentials -->
-    @if (credentialModulePermissions.view) {
-      <button type="button" class="app-tab" [class.active]="activeTab === 'credentials'" (click)="setActiveTab('credentials')">
+
+    <!-- Important Credentials -->
+    @if (credentialModulePermissions?.view) {
+      <button
+        type="button"
+        class="app-tab"
+        [class.active]="activeTab === PlanTabs.IMPORTANT_CREDENTIALS"
+        (click)="setActiveTab(PlanTabs.IMPORTANT_CREDENTIALS)"
+      >
         <i class="bi bi-key"></i>
-        <span>Important Credentials</span>
+        <span>{{ PlanTabs.IMPORTANT_CREDENTIALS }}</span>
       </button>
     }
   </div>
 
   <!-- =========================================================
-       ROUTINE
+       TAB CONTENT
        ========================================================= -->
-  <div class="personal-plan-tab-content" *ngIf="activeTab === 'routine' && dailyRoutineModulePermissions.view">
-    <app-routine></app-routine>
-  </div>
 
-  <!-- =========================================================
-       BUDGET
-       ========================================================= -->
-  <div class="personal-plan-tab-content" *ngIf="activeTab === 'budget' && monthlyBudgetModulePermissions.view">
-    <app-budget></app-budget>
-  </div>
+  <!-- Daily Routine -->
+  @if (activeTab === PlanTabs.DAILY_ROUTINE && dailyRoutineModulePermissions?.view) {
+    <div class="personal-plan-tab-content">
+      <app-routine></app-routine>
+    </div>
+  }
 
-  <!-- =========================================================
-       CREDENTIALS
-       ========================================================= -->
-  <div class="personal-plan-tab-content" *ngIf="activeTab === 'credentials' && credentialModulePermissions.view">
-    <app-credentials></app-credentials>
-  </div>
+  <!-- Monthly Budget -->
+  @if (activeTab === PlanTabs.MONTHLY_BUDGET && monthlyBudgetModulePermissions?.view) {
+    <div class="personal-plan-tab-content">
+      <app-budget></app-budget>
+    </div>
+  }
 
-  <!-- =========================================================
-       FOOD MENU
-       ========================================================= -->
-  <div class="personal-plan-tab-content" *ngIf="activeTab === 'food-menu' && foodMenuModulePermissions.view">
-    <app-food-menu></app-food-menu>
-  </div>
+  <!-- Important Credentials -->
+  @if (activeTab === PlanTabs.IMPORTANT_CREDENTIALS && credentialModulePermissions?.view) {
+    <div class="personal-plan-tab-content">
+      <app-credentials></app-credentials>
+    </div>
+  }
+
+  <!-- Food Menu -->
+  @if (activeTab === PlanTabs.FOOD_MENU && foodMenuModulePermissions?.view) {
+    <div class="personal-plan-tab-content">
+      <app-food-menu></app-food-menu>
+    </div>
+  }
 </div>

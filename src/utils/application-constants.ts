@@ -35,11 +35,9 @@ export const ApplicationConstants = {
 };
 
 export const ButtonLabels = {
-  BTN_SAVE_AS_DRAFT: 'Save',
-  BTN_SAVE_AND_PROCEED: 'Save and Proceed',
+  BTN_SAVE: 'Save',
   BTN_CANCEL: 'Cancel',
   BTN_SUBMIT: 'Submit',
-  BTN_PREVIOUS: 'Previous',
 };
 
 export const ApplicationTableConstants = {
@@ -61,9 +59,6 @@ export const OtpConfig = {
   REGISTER: 'Register',
   VERIFY_EMAIL: 'VerifyEmail',
 };
-export const LoaderConfigs = {
-  TIMEOUT: 10000,
-};
 
 export const UserConfig = {
   OCCASION_TYPE: 'OccasionTypes',
@@ -72,22 +67,29 @@ export const UserConfig = {
   ACCOUNT: 'Accounts',
 };
 
-export const TransactionTabs = {
-  EXPENSE_LIST: 'Transaction List',
-  EXPENSE_SUMMARY: 'Transaction Summary',
-  BALANCE_SUMMARY: 'Balance Summary',
-  EXPENSE_REPORT: 'Transaction Report',
-  EXPENSE_BUDGET: 'Transaction Budget',
-  CATEGORY_WISE_REPORT: 'Category Wise Transaction Report',
-  EMERGENCY_RETURN_REPORT: 'Emergency and Return Report',
-};
-
 export enum CollectionTabs {
   GALLERY_VIEW = 'Gallery',
-  SUMMARY_VIEW = 'Summary',
   DATA_VIEW = 'Data',
+  SUMMARY_VIEW = 'Summary',
   NEWS_VIEW = 'Article in News',
   OWNER_VIEW = 'About Owner',
+}
+
+export enum TransactionTabs {
+  EXPENSE_LIST = 'Transaction List',
+  EXPENSE_SUMMARY = 'Transaction Summary',
+  BALANCE_SUMMARY = 'Balance Summary',
+  EXPENSE_REPORT = 'Transaction Report',
+  CATEGORY_WISE_REPORT = 'Category Wise Report',
+  EMERGENCY_RETURN_REPORT = 'Emergency/Return Report',
+  MONTHLY_BUDGET = 'Monthly Budget',
+}
+
+export enum PlanTabs {
+  FOOD_MENU = 'Food Menu',
+  DAILY_ROUTINE = 'Daily Routine',
+  MONTHLY_BUDGET = 'Monthly Budget',
+  IMPORTANT_CREDENTIALS = 'Important Credentials',
 }
 
 export const DdlConfig = {
