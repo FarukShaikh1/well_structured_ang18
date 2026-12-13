@@ -4,7 +4,7 @@ import { ColumnDefinition } from 'tabulator-tables';
 
 import { ApplicationConstantHtml, ApplicationModules, ApplicationTableConstants, NavigationURLs } from '../../../../utils/application-constants';
 
-import { ExpenseFilterRequest } from '../../../interfaces/expense-filter-request';
+import { TransactionFilterRequest } from '../../../interfaces/transaction-filter-request';
 
 import { CacheService } from '../../../services/cache/cache.service';
 import { GlobalService } from '../../../services/global/global.service';
@@ -41,7 +41,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
   allowPrint = true;
   allowRefresh = true;
   allowColumnFilters = true;
-  expensePermissions: ModulePermission = {
+  transactionPermissions: ModulePermission = {
     view: false,
     add: false,
     edit: false,
@@ -61,11 +61,11 @@ export class TransactionListComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    this.expensePermissions = this.globalService.getModulePermission(ApplicationModules.DAY);
+    this.transactionPermissions = this.globalService.getModulePermission(ApplicationModules.DAY);
     this.initialized = true;
     this.loadGrid();
     this.globalService.reloadGrid$.subscribe((listName: string) => {
-      if (listName === ApplicationModules.EXPENSES) {
+      if (listName === ApplicationModules.TRANSACTIONS) {
         this.loadGrid();
       }
     });
@@ -100,7 +100,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
 
   generateOptionsMenu(rowData: Record<string, any>) {
     const menu = [];
-    if (this.expensePermissions.edit) {
+    if (this.transactionPermissions.edit) {
       menu.push({
         label: ApplicationConstantHtml.EDIT_LABLE,
         action: () => {
@@ -108,7 +108,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
         },
       });
     }
-    if (this.expensePermissions.delete) {
+    if (this.transactionPermissions.delete) {
       menu.push({
         label: ApplicationConstantHtml.DELETE_LABLE,
         action: () => {
@@ -122,7 +122,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
   loadGrid(): void {
     this.loaderService.showLoader('Loading transactions...');
 
-    const cachedData = this.cacheService.get<any[]>(NavigationURLs.EXPENSE_LIST);
+    const cachedData = this.cacheService.get<any[]>(NavigationURLs.TRANSACTION_LIST);
 
     if (cachedData) {
       this.tableData = cachedData;
@@ -137,7 +137,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
       return;
     }
 
-    const request: ExpenseFilterRequest = {
+    const request: TransactionFilterRequest = {
       fromDate: this.filter.fromDate,
       toDate: this.filter.toDate,
       minAmount: this.filter.minAmount ?? 0,
@@ -149,7 +149,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
       next: (res: any) => {
         this.tableData = res?.data ?? [];
         this.filteredTableData = [...this.tableData];
-        this.cacheService.set(NavigationURLs.EXPENSE_LIST, this.tableData);
+        this.cacheService.set(NavigationURLs.TRANSACTION_LIST, this.tableData);
         this.loadColumnConfiguration();
         this.loaderService.hideLoader();
         this.applyFilters();
@@ -171,16 +171,16 @@ export class TransactionListComponent implements OnInit, OnChanges {
       const category = item.subCategoryName?.toLowerCase() ?? '';
       const description = item.description?.toLowerCase() ?? '';
       const textMatch = !search || source.includes(search) || category.includes(search) || description.includes(search);
-      const expense = Number(item.expense) || 0;
+      const transaction = Number(item.transaction) || 0;
       const income = Number(item.income) || 0;
-      const minMatch = min === 0 || (expense !== 0 && Math.abs(expense) >= min) || (income !== 0 && Math.abs(income) >= min);
-      const maxMatch = max === 0 || (expense !== 0 && Math.abs(expense) <= max) || (income !== 0 && Math.abs(income) <= max);
+      const minMatch = min === 0 || (transaction !== 0 && Math.abs(transaction) >= min) || (income !== 0 && Math.abs(income) >= min);
+      const maxMatch = max === 0 || (transaction !== 0 && Math.abs(transaction) <= max) || (income !== 0 && Math.abs(income) <= max);
       return textMatch && minMatch && maxMatch;
     });
   }
 
   refreshData(): void {
-    this.cacheService.clear(NavigationURLs.EXPENSE_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_LIST);
     this.loadGrid();
   }
 
@@ -194,7 +194,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
 
   deleteTransaction(transactionGroupId: string): void {
     this.deleteTransactionEvent.emit(transactionGroupId);
-    this.globalService.triggerGridReload(ApplicationModules.EXPENSES);
+    this.globalService.triggerGridReload(ApplicationModules.TRANSACTIONS);
   }
 
   loadColumnConfiguration(): void {
@@ -247,7 +247,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
 
       {
         title: 'Debit',
-        field: 'expense',
+        field: 'transaction',
         sorter: 'alphanum',
         formatter: this.debitAmountColorFormatter.bind(this),
         bottomCalc: 'sum',

@@ -78,7 +78,7 @@ export class TransactionReportChartComponent implements OnChanges {
       labels,
       datasets: [
         { label: 'Income', data: takenAmounts, backgroundColor: '#4CAF50' },
-        { label: 'Expense', data: givenAmounts, backgroundColor: '#F44336' },
+        { label: 'Transaction', data: givenAmounts, backgroundColor: '#F44336' },
       ],
     };
   }

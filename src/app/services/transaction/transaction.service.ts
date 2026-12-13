@@ -2,7 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { API_URL } from '../../../utils/api-url';
-import { ExpenseFilterRequest } from '../../interfaces/expense-filter-request';
+import { TransactionAdjustmentRequest } from '../../interfaces/transaction-adjustment-request';
+import { TransactionFilterRequest } from '../../interfaces/transaction-filter-request';
 import { TransactionRequest } from '../../interfaces/transaction-request';
 
 @Injectable({
@@ -15,23 +16,23 @@ export class TransactionService {
     return this.http.get(API_URL.GET_TRANSACTION_DETAILS + transactionId);
   }
 
-  getTransactionSummaryList(filter: ExpenseFilterRequest): Observable<any> {
+  getTransactionSummaryList(filter: TransactionFilterRequest): Observable<any> {
     return this.http.post(API_URL.GET_TRANSACTION_SUMMARY_LIST, filter);
   }
 
-  getBalanceList(filter: ExpenseFilterRequest): Observable<any> {
+  getBalanceList(filter: TransactionFilterRequest): Observable<any> {
     return this.http.post(API_URL.GET_BALANCE_LIST, filter);
   }
 
-  getTransactionReportList(filter: ExpenseFilterRequest): Observable<any> {
+  getTransactionReportList(filter: TransactionFilterRequest): Observable<any> {
     return this.http.post(API_URL.GET_TRANSACTION_REPORT_LIST, filter);
   }
 
-  getCategoryWiseReportList(filter: ExpenseFilterRequest): Observable<any> {
+  getCategoryWiseReportList(filter: TransactionFilterRequest): Observable<any> {
     return this.http.post(API_URL.GET_CATEGORY_WISE_REPORT_LIST, filter);
   }
 
-  getBudgetWiseReportList(filter: ExpenseFilterRequest): Observable<any> {
+  getBudgetWiseReportList(filter: TransactionFilterRequest): Observable<any> {
     return this.http.post(API_URL.GET_BUDGET_WISE_REPORT_LIST, filter);
   }
 
@@ -39,7 +40,7 @@ export class TransactionService {
     return this.http.get(API_URL.GET_EMERGENCYRETURN_REPORT_LIST);
   }
 
-  getTransactionList(filter: ExpenseFilterRequest): Observable<any> {
+  getTransactionList(filter: TransactionFilterRequest): Observable<any> {
     return this.http.post(API_URL.GET_TRANSACTION_LIST, filter);
   }
 
@@ -47,7 +48,7 @@ export class TransactionService {
     return this.http.post(API_URL.ADD_TRANSACTION, TransactionRequest);
   }
 
-  adjustTransaction(transactionAdjustmentForm: any): Observable<any> {
+  adjustTransaction(transactionAdjustmentForm: TransactionAdjustmentRequest[]): Observable<any> {
     return this.http.post(API_URL.TRANSACTION_ADJUSTMENT, transactionAdjustmentForm);
   }
 
@@ -63,8 +64,8 @@ export class TransactionService {
     return this.http.get(API_URL.GET_TRANSACTION_SUGGESTION_LIST);
   }
 
-  getAvailAmount(onDate: string = '', accountType: string = ''): Observable<any> {
-    const params = new HttpParams().set('onDate', onDate).set('accountType', accountType);
+  getAvailAmount(onDate: string = '', accountId: string = ''): Observable<any> {
+    const params = new HttpParams().set('date', onDate).set('accountId', accountId);
     return this.http.get(API_URL.GET_AVAIL_AMOUNT, { params: params });
   }
 }

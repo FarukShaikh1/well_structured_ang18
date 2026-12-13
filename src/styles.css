@@ -548,7 +548,7 @@ td {
   color: #08b327;
 }
 
-.category-option.expense.active {
+.category-option.transaction.active {
   background-color: #f3a6ac;
   color: #ff0606;
 }

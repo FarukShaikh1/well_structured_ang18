@@ -1,4 +1,4 @@
-export interface ExpenseFilterRequest {
+export interface TransactionFilterRequest {
   fromDate: string;
   toDate: string;
   minAmount: number;

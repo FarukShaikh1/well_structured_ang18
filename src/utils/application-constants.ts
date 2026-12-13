@@ -76,10 +76,10 @@ export enum CollectionTabs {
 }
 
 export enum TransactionTabs {
-  EXPENSE_LIST = 'Transaction List',
-  EXPENSE_SUMMARY = 'Transaction Summary',
+  TRANSACTION_LIST = 'Transaction List',
+  TRANSACTION_SUMMARY = 'Transaction Summary',
   BALANCE_SUMMARY = 'Balance Summary',
-  EXPENSE_REPORT = 'Transaction Report',
+  TRANSACTION_REPORT = 'Transaction Report',
   CATEGORY_WISE_REPORT = 'Category Wise Report',
   EMERGENCY_RETURN_REPORT = 'Emergency/Return Report',
   MONTHLY_BUDGET = 'Monthly Budget',
@@ -167,14 +167,14 @@ export const NavigationURLs = {
   DOCUMENT: '/home/documents',
   CHANGE_PASSWORD: '/home/change-password',
   NAV_CHAT_PANEL: '/home/nav-chat-panel',
-  EXPENSE_LIST: '/home/expenses',
+  TRANSACTION_LIST: '/home/transactions',
   OWNER_PROFILE: '/home/owner-profile',
-  EXPENSE_SUMMARY_LIST: '/home/expense-summary',
-  EXPENSE_BALANCE_LIST: '/home/expense-balance',
-  EXPENSE_REPORT: '/home/expense-report',
-  CATEGORY_WISE_EXPENSE_REPORT: '/home/expense-report-by-category',
+  TRANSACTION_SUMMARY_LIST: '/home/transaction-summary',
+  TRANSACTION_BALANCE_LIST: '/home/transaction-balance',
+  TRANSACTION_REPORT: '/home/transaction-report',
+  CATEGORY_WISE_TRANSACTION_REPORT: '/home/transaction-report-by-category',
   EMERGENCY_RETURN_REPORT: '/home/emergency-return-report',
-  REPORT_LIST: '/home/expenses/reports',
+  REPORT_LIST: '/home/transactions/reports',
   CURRENCY_LIST: '/home/currency-coin',
   CURRENCY_SUMMARY: '/home/currency-summary',
   CURRENCY_GALLERY: '/home/currency-gallery',
@@ -190,7 +190,7 @@ export const RoutePath = {
   HOME: 'home',
   CURRENCY_LIST: 'currency-coin',
   OWNER_PROFILE: 'owner-profile',
-  EXPENSES: 'expenses',
+  TRANSACTIONS: 'transactions',
   DAY_LIST: 'day',
   USER_LIST: 'manage-users',
   USER_PERMISSIONS: 'user-permission',
@@ -220,7 +220,7 @@ export const RoutePathTitles = {
   HOME: 'Home',
   CURRENCY_LIST: 'Currency Coin',
   OWNER_PROFILE: 'Owner Profile',
-  EXPENSES: 'Expenses',
+  TRANSACTIONS: 'Transactions',
   DAY_LIST: 'Special Occasion Days',
   USER_LIST: 'Manage Users',
   USER_PERMISSIONS: 'User Permission',
@@ -258,10 +258,10 @@ export const Messages = {
   ERROR_IN_FETCHING_USER_PROFILE: 'Error in fetching user profile.',
   CLIENTS_FETCHED_SUCCESS: 'clients fetched successfully.',
   ERROR_IN_FETCH_CLIENT: 'Error in fetching clients.',
-  EXPENSES_FETCHED_SUCCESS: 'EXPENSES fetched successfully.',
-  EXPENSE_ADDED_SUCCESS: 'Transaction details added successfully.',
-  EXPENSE_UPDATED_SUCCESS: 'Transaction details updated successfully.',
-  ERROR_IN_FETCH_EXPENSE: 'Unable to load expense data. Please try again later.',
+  TRANSACTIONS_FETCHED_SUCCESS: 'TRANSACTIONS fetched successfully.',
+  TRANSACTION_ADDED_SUCCESS: 'Transaction details added successfully.',
+  TRANSACTION_UPDATED_SUCCESS: 'Transaction details updated successfully.',
+  ERROR_IN_FETCH_TRANSACTION: 'Unable to load transaction data. Please try again later.',
   ERROR_IN_FETCH_ROLE_MODULE_MAPPINGS: 'Error fetching user-permissions',
 
   ERROR_IN_FETCH_PROGRAM: 'Error fetching programs',
@@ -287,14 +287,14 @@ export const Messages = {
   PASSWORD_CREATION_FAILED: 'Password creation failed.',
   PASSWORD_RESET_FAILED: 'Password reset failed.',
 
-  EXPENSE_NAME_VALIDATION_MSG: 'Name should contain only alphabetic characters.',
-  ERROR_IN_FETCH_EXPENSE_DATA: 'Error fetching expense data',
+  TRANSACTION_NAME_VALIDATION_MSG: 'Name should contain only alphabetic characters.',
+  ERROR_IN_FETCH_TRANSACTION_DATA: 'Error fetching transaction data',
   LOCATION_VALIDATION_MSG: 'Please enter a valid location.',
   UNABLE_TO_LOAD_THE_DATA: 'Unable to load the data. Please try again later.',
 
   NAME_VALIDATION_MSG: 'Name can only contain alphabetic characters, underscores (_), hyphens (-), and spaces.',
 
-  UNABLE_TO_LOAD_EXPENSES: 'Unable to load expense list',
+  UNABLE_TO_LOAD_TRANSACTIONS: 'Unable to load transaction list',
 
   DATE_DISMATCHED: 'End Date should be greater than or equal to the Start Date.',
   REQUIRED_MSG: 'This Field is required.',
@@ -319,7 +319,7 @@ export const Messages = {
   REPORT_NAME_VALIDATION_MSG: 'Report Name can only contain alphabetic characters, underscores (_), hyphens (-), and spaces.',
   ERROR_IN_FETCH_REPORT_DATA: 'Error fetching report data',
   ERROR_IN_LOAD_REPORTS: 'Unable to load report list',
-  UNIQUE_NAME_VALIDATION_MSG: 'This Expense Name already exists. Please enter a unique name.',
+  UNIQUE_NAME_VALIDATION_MSG: 'This Transaction Name already exists. Please enter a unique name.',
   ERROR_IN_LOAD_LIMS_DATA: 'Unable to load data. Please try again or contact support.',
 
   DOWNLOAD_SUCCESS: 'File downloaded successfully.',
@@ -350,14 +350,15 @@ export const Messages = {
   USER_REACTIVATED_SUCCESS: 'User reactivated successfully.',
   ERROR_IN_DEACTIVATING_USER: 'Error in deactivating user.',
 
-  USER_EXPENSE_ASSOCIATION_EXISTS: "Can't add the expense representative, as the expense representative is added to the other expense.",
+  USER_TRANSACTION_ASSOCIATION_EXISTS:
+    "Can't add the transaction representative, as the transaction representative is added to the other transaction.",
 
   SAVE_AS_DRAFT_CONFIRMATION_MSG: 'Are you sure you want to save this as a draft and close on this step?',
   DEACTIVATE_USER_BY_ADMIN: 'This user cannot be added as they have been deactivated by the Platform Admin.',
 };
 
 export const ApplicationModules = {
-  EXPENSES: 'Expenses',
+  TRANSACTIONS: 'Transactions',
   DAY: 'Occasions',
   COIN_NOTE_COLLECTION: 'Coins/Notes',
   USERS: 'Users',
@@ -392,7 +393,7 @@ export const ApplicationRoles = {
   Platform_Admin: 'Platform Admin',
   Finance_User: 'Finance User',
   Sample_Management_User: 'Sample Management User',
-  External_Expense: 'External Expense',
+  External_Transaction: 'External Transaction',
   SUPER_ADMIN: 'Super Admin',
 };
 

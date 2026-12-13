@@ -23,6 +23,7 @@ import { TransactionListComponent } from './transaction-list/transaction-list.co
 import { TransactionReportComponent } from './transaction-report/transaction-report.component';
 import { TransactionSummaryComponent } from './transaction-summary/transaction-summary.component';
 
+import { TransactionAdjustmentComponent } from '../transaction-adjustment/transaction-adjustment.component';
 import { TransactionFilter } from './../../interfaces/transaction-filter.model';
 
 @Component({
@@ -37,6 +38,7 @@ import { TransactionFilter } from './../../interfaces/transaction-filter.model';
     CategoryWiseReportComponent,
     EmergencyReturnReportComponent,
     TransactionDetailsComponent,
+    TransactionAdjustmentComponent,
     ConfirmationDialogComponent,
     BudgetComponent,
   ],
@@ -53,17 +55,17 @@ export class TransactionComponent implements OnInit, OnDestroy {
   @ViewChild('maxInput')
   maxInput!: ElementRef<HTMLInputElement>;
 
-  @ViewChild(TransactionDetailsComponent)
-  transactionDetailsComponent!: TransactionDetailsComponent;
+  @ViewChild(TransactionDetailsComponent) transactionDetailsComponent!: TransactionDetailsComponent;
+  @ViewChild(TransactionAdjustmentComponent) transactionAdjustmentComponent!: TransactionAdjustmentComponent;
 
   @ViewChild(ConfirmationDialogComponent)
   confirmationDialog!: ConfirmationDialogComponent;
 
   TransactionTabs = TransactionTabs;
 
-  activeTab: string = TransactionTabs.EXPENSE_LIST;
+  activeTab: string = TransactionTabs.TRANSACTION_LIST;
 
-  selectedTab: string = TransactionTabs.EXPENSE_LIST;
+  selectedTab: string = TransactionTabs.TRANSACTION_LIST;
 
   transactionGroupId = '';
 
@@ -92,7 +94,7 @@ export class TransactionComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.globalService.reloadGrid$.subscribe((listName: string) => {
-      if (listName === ApplicationModules.EXPENSES) {
+      if (listName === ApplicationModules.TRANSACTIONS) {
         this.clearFilters();
         // Child component reloads itself because
         // its @Input filter object changes.
@@ -103,7 +105,7 @@ export class TransactionComponent implements OnInit, OnDestroy {
     });
 
     this.globalService.refreshList$.subscribe((listName: string) => {
-      if (listName === ApplicationModules.EXPENSES) {
+      if (listName === ApplicationModules.TRANSACTIONS) {
         this.filter = {
           ...this.filter,
         };
@@ -130,7 +132,7 @@ export class TransactionComponent implements OnInit, OnDestroy {
     this.selectedTab = tab;
 
     switch (tab) {
-      case TransactionTabs.EXPENSE_REPORT:
+      case TransactionTabs.TRANSACTION_REPORT:
         this.reportType = ApplicationConstants.REPORT_TYPE_SOURCE_WISE;
 
         break;
@@ -217,15 +219,15 @@ export class TransactionComponent implements OnInit, OnDestroy {
    * Refresh current tab.
    */
   refreshData(): void {
-    this.cacheService.clear(NavigationURLs.EXPENSE_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_LIST);
 
-    this.cacheService.clear(NavigationURLs.EXPENSE_SUMMARY_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_SUMMARY_LIST);
 
-    this.cacheService.clear(NavigationURLs.EXPENSE_BALANCE_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_BALANCE_LIST);
 
-    this.cacheService.clear(NavigationURLs.EXPENSE_REPORT);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_REPORT);
 
-    this.cacheService.clear(NavigationURLs.CATEGORY_WISE_EXPENSE_REPORT);
+    this.cacheService.clear(NavigationURLs.CATEGORY_WISE_TRANSACTION_REPORT);
 
     this.cacheService.clear(NavigationURLs.EMERGENCY_RETURN_REPORT);
 
@@ -258,15 +260,15 @@ export class TransactionComponent implements OnInit, OnDestroy {
   }
 
   private clearGridCache(): void {
-    this.cacheService.clear(NavigationURLs.EXPENSE_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_LIST);
 
-    this.cacheService.clear(NavigationURLs.EXPENSE_SUMMARY_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_SUMMARY_LIST);
 
-    this.cacheService.clear(NavigationURLs.EXPENSE_BALANCE_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_BALANCE_LIST);
 
-    this.cacheService.clear(NavigationURLs.EXPENSE_REPORT);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_REPORT);
 
-    this.cacheService.clear(NavigationURLs.CATEGORY_WISE_EXPENSE_REPORT);
+    this.cacheService.clear(NavigationURLs.CATEGORY_WISE_TRANSACTION_REPORT);
   }
 
   /**
@@ -277,6 +279,16 @@ export class TransactionComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
       const button = document.querySelector('#openDetailsButton') as HTMLElement | null;
+
+      button?.click();
+    }, 120);
+  }
+
+  transactionAdjustment(): void {
+    this.transactionAdjustmentComponent?.openAdjustmentPopup();
+
+    setTimeout(() => {
+      const button = document.querySelector('#openAdjustmentButton') as HTMLElement | null;
 
       button?.click();
     }, 120);

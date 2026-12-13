@@ -72,13 +72,13 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            redirectTo: RoutePath.EXPENSES,
+            redirectTo: RoutePath.TRANSACTIONS,
             pathMatch: 'full',
           },
 
           {
-            path: RoutePath.EXPENSES,
-            title: RoutePathTitles.EXPENSES,
+            path: RoutePath.TRANSACTIONS,
+            title: RoutePathTitles.TRANSACTIONS,
             component: TransactionComponent,
           },
 

@@ -4,7 +4,7 @@ import { ColumnDefinition } from 'tabulator-tables';
 
 import { ApplicationModules, ApplicationTableConstants, NavigationURLs } from '../../../../utils/application-constants';
 
-import { ExpenseFilterRequest } from '../../../interfaces/expense-filter-request';
+import { TransactionFilterRequest } from '../../../interfaces/transaction-filter-request';
 
 import { CacheService } from '../../../services/cache/cache.service';
 import { GlobalService } from '../../../services/global/global.service';
@@ -55,7 +55,7 @@ export class TransactionBalanceComponent implements OnInit, OnChanges {
 
     this.loadGrid();
     this.globalService.reloadGrid$.subscribe((listName: string) => {
-      if (listName === ApplicationModules.EXPENSES) {
+      if (listName === ApplicationModules.TRANSACTIONS) {
         this.loadGrid();
       }
     });
@@ -70,7 +70,7 @@ export class TransactionBalanceComponent implements OnInit, OnChanges {
   loadGrid(): void {
     this.loaderService.showLoader('Loading balance summary...');
 
-    const cached = this.cacheService.get<any[]>(NavigationURLs.EXPENSE_BALANCE_LIST);
+    const cached = this.cacheService.get<any[]>(NavigationURLs.TRANSACTION_BALANCE_LIST);
 
     if (cached) {
       this.tableData = cached;
@@ -86,7 +86,7 @@ export class TransactionBalanceComponent implements OnInit, OnChanges {
       return;
     }
 
-    const request: ExpenseFilterRequest = {
+    const request: TransactionFilterRequest = {
       fromDate: this.filter.fromDate,
       toDate: this.filter.toDate,
       minAmount: this.filter.minAmount ?? 0,
@@ -100,9 +100,9 @@ export class TransactionBalanceComponent implements OnInit, OnChanges {
 
         this.filteredTableData = [...this.tableData];
 
-        this.cacheService.set(NavigationURLs.EXPENSE_BALANCE_LIST, this.tableData);
+        this.cacheService.set(NavigationURLs.TRANSACTION_BALANCE_LIST, this.tableData);
 
-        this.cacheService.set(NavigationURLs.EXPENSE_BALANCE_LIST + '_AccountColumns', this.tableData[0]?.accountData);
+        this.cacheService.set(NavigationURLs.TRANSACTION_BALANCE_LIST + '_AccountColumns', this.tableData[0]?.accountData);
 
         this.loadColumnConfiguration();
 
@@ -140,7 +140,7 @@ export class TransactionBalanceComponent implements OnInit, OnChanges {
   }
 
   refreshData(): void {
-    this.cacheService.clear(NavigationURLs.EXPENSE_BALANCE_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_BALANCE_LIST);
 
     this.loadGrid();
   }
@@ -156,7 +156,7 @@ export class TransactionBalanceComponent implements OnInit, OnChanges {
       },
     ];
 
-    const accountColumns = this.cacheService.get<any>(NavigationURLs.EXPENSE_BALANCE_LIST + '_AccountColumns');
+    const accountColumns = this.cacheService.get<any>(NavigationURLs.TRANSACTION_BALANCE_LIST + '_AccountColumns');
 
     if (accountColumns) {
       for (const key of Object.keys(accountColumns)) {

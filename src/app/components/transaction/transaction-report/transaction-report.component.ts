@@ -4,7 +4,7 @@ import { ColumnDefinition } from 'tabulator-tables';
 
 import { ApplicationConstants, ApplicationTableConstants, NavigationURLs } from '../../../../utils/application-constants';
 
-import { ExpenseFilterRequest } from '../../../interfaces/expense-filter-request';
+import { TransactionFilterRequest } from '../../../interfaces/transaction-filter-request';
 
 import { CacheService } from '../../../services/cache/cache.service';
 import { GlobalService } from '../../../services/global/global.service';
@@ -73,7 +73,7 @@ export class TransactionReportComponent implements OnInit, OnChanges {
   loadGrid(): void {
     this.loaderService.showLoader('Loading transaction report...');
 
-    const cached = this.cacheService.get<any[]>(NavigationURLs.EXPENSE_REPORT);
+    const cached = this.cacheService.get<any[]>(NavigationURLs.TRANSACTION_REPORT);
 
     if (cached) {
       this.tableData = cached;
@@ -91,7 +91,7 @@ export class TransactionReportComponent implements OnInit, OnChanges {
       return;
     }
 
-    const request: ExpenseFilterRequest = {
+    const request: TransactionFilterRequest = {
       fromDate: this.filter.fromDate,
       toDate: this.filter.toDate,
       minAmount: this.filter.minAmount ?? 0,
@@ -107,7 +107,7 @@ export class TransactionReportComponent implements OnInit, OnChanges {
 
         this.transactionReports = [...this.tableData];
 
-        this.cacheService.set(NavigationURLs.EXPENSE_REPORT, this.tableData);
+        this.cacheService.set(NavigationURLs.TRANSACTION_REPORT, this.tableData);
 
         this.loadColumnConfiguration();
 
@@ -147,7 +147,7 @@ export class TransactionReportComponent implements OnInit, OnChanges {
   }
 
   refreshData(): void {
-    this.cacheService.clear(NavigationURLs.EXPENSE_REPORT);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_REPORT);
 
     this.loadGrid();
   }

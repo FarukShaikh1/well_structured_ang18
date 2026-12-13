@@ -42,7 +42,7 @@ export class MobileMenuComponent implements OnInit {
           this.moduleList = this.localStorageService.getLoggedInUserPermissions() || [];
 
           this.moduleList = this.moduleList.filter((module: any) => {
-            if (module.moduleName === RoutePathTitles.EXPENSES) {
+            if (module.moduleName === RoutePathTitles.TRANSACTIONS) {
               return module.view === true && module.add === true;
             }
 

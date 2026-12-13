@@ -87,11 +87,11 @@
                         Income
                       </label>
                       <label
-                        class="category-option expense"
-                        [class.active]="transactionDetailsForm.get('category_' + account.id)?.value === 'expense'"
-                        (click)="toggleCategory(account.id, 'expense')"
+                        class="category-option transaction"
+                        [class.active]="transactionDetailsForm.get('category_' + account.id)?.value === 'transaction'"
+                        (click)="toggleCategory(account.id, 'transaction')"
                       >
-                        Expense
+                        Transaction
                       </label>
                     </div>
                   </div>
@@ -107,7 +107,7 @@
                 <div class="col-12 mt-4">
                   <div class="alert alert-info text-center" role="alert">
                     <strong>Accounts not configured.</strong><br />
-                    Please add accounts to manage your expenses and income.
+                    Please add accounts to manage your transactions and income.
                     <br />
                     You can configure your account list from settings page.
                   </div>
@@ -180,7 +180,6 @@
             <div class="row mt-4">
               <div class="col-12 col-sm-12">
                 <div class="action d-flex justify-content-end">
-                  <button class="btn btn-secondary rounded-button" type="button" (click)="closePopup()" data-bs-dismiss="modal">Cancel</button>
                   <button
                     class="btn btn-primary rounded-button"
                     type="submit"

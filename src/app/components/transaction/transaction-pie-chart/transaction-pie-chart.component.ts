@@ -16,7 +16,7 @@ export class TransactionPieChartComponent implements OnChanges {
   @Input() reportData: TransactionReportResponse[] = [];
   @Input() reportType: string = 'sourceWise';
   parsedReportData: TransactionReportResponse[] = [];
-  selectedType = 'expense';
+  selectedType = 'transaction';
 
   pieChartData: any;
   pieChartOptions: ChartConfiguration<'pie'>['options'] = {

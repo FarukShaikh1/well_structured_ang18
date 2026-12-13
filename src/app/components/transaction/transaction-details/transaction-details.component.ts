@@ -4,7 +4,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModu
 import flatpickr from 'flatpickr';
 import { of, Subscription } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, tap } from 'rxjs/operators';
-import { ApplicationConstants, ApplicationModules, DdlConfig, LocalStorageConstants, NavigationURLs } from '../../../../utils/application-constants';
+import { ApplicationConstants, ApplicationModules, DdlConfig, LocalStorageConstants } from '../../../../utils/application-constants';
 import { DateUtils } from '../../../../utils/date-utils';
 import { TransactionRequest } from '../../../interfaces/transaction-request';
 import { GlobalService } from '../../../services/global/global.service';
@@ -446,7 +446,7 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
     return this.accountList
       .map((acc: any) => ({
         accountId: acc.id,
-        category: this.transactionDetailsForm.value['category_' + acc.id] || 'expense',
+        category: this.transactionDetailsForm.value['category_' + acc.id] || 'transaction',
         amount: this.transactionDetailsForm.value[acc.id] || 0,
       }))
       .filter((split: any) => split.amount && split.amount > 0);
@@ -459,10 +459,10 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           if (res && res.data) {
             this.toaster.showMessage(res.message, 'success');
-            removeGridFromLocalStorage();
+            this.globalService.removeTransactionGridFromLocalStorage();
             this.renderer.selectRootElement(this.btnCloseTransactionPopup?.nativeElement).click();
             this.isSaving = false;
-            this.globalService.triggerGridReload(ApplicationModules.EXPENSES);
+            this.globalService.triggerGridReload(ApplicationModules.TRANSACTIONS);
             this.addTransactionSuggestion(request);
             this.loaderService.hideLoader();
             return res.data;
@@ -481,10 +481,10 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           if (res && res.data) {
             this.toaster.showMessage(res.message, 'success');
-            removeGridFromLocalStorage();
+            this.globalService.removeTransactionGridFromLocalStorage();
             this.renderer.selectRootElement(this.btnCloseTransactionPopup?.nativeElement).click();
             this.isSaving = false;
-            this.globalService.triggerGridReload(ApplicationModules.EXPENSES);
+            this.globalService.triggerGridReload(ApplicationModules.TRANSACTIONS);
             this.addTransactionSuggestion(request);
             this.loaderService.hideLoader();
             return res.data;
@@ -535,17 +535,4 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
       ),
     );
   }
-}
-function removeGridFromLocalStorage() {
-  localStorage.removeItem(NavigationURLs.EXPENSE_LIST);
-  localStorage.removeItem(NavigationURLs.EXPENSE_LIST + '_col');
-
-  localStorage.removeItem(NavigationURLs.EXPENSE_SUMMARY_LIST);
-  localStorage.removeItem(NavigationURLs.EXPENSE_SUMMARY_LIST + '_col');
-
-  localStorage.removeItem(NavigationURLs.EXPENSE_REPORT);
-  localStorage.removeItem(NavigationURLs.EXPENSE_REPORT + '_col');
-
-  localStorage.removeItem(NavigationURLs.EXPENSE_BALANCE_LIST);
-  localStorage.removeItem(NavigationURLs.EXPENSE_BALANCE_LIST + '_col');
 }

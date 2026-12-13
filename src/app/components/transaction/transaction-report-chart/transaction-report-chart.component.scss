@@ -1,12 +1,12 @@
 /* Chart Options Section */
 .chart-container {
   width: 100%;
-  overflow-x: auto;       /* ✅ Scroll horizontally when too many labels */
+  overflow-x: auto; /* ✅ Scroll horizontally when too many labels */
   overflow-y: hidden;
 }
 
 .chart-scroll {
-  min-height: 400px;      /* Fixed height container */
+  min-height: 400px; /* Fixed height container */
 }
 
 canvas {
@@ -45,7 +45,7 @@ canvas {
   background-color: #4caf50;
 }
 
-.legend-color.expense {
+.legend-color.transaction {
   background-color: #f44336;
 }
 

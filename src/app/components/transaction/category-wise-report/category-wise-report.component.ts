@@ -4,7 +4,7 @@ import { ColumnDefinition } from 'tabulator-tables';
 
 import { ApplicationConstants, ApplicationTableConstants, NavigationURLs } from '../../../../utils/application-constants';
 
-import { ExpenseFilterRequest } from '../../../interfaces/expense-filter-request';
+import { TransactionFilterRequest } from '../../../interfaces/transaction-filter-request';
 
 import { CacheService } from '../../../services/cache/cache.service';
 import { GlobalService } from '../../../services/global/global.service';
@@ -73,7 +73,7 @@ export class CategoryWiseReportComponent implements OnInit, OnChanges {
   loadGrid(): void {
     this.loaderService.showLoader('Loading category wise report...');
 
-    const cached = this.cacheService.get<any[]>(NavigationURLs.CATEGORY_WISE_EXPENSE_REPORT);
+    const cached = this.cacheService.get<any[]>(NavigationURLs.CATEGORY_WISE_TRANSACTION_REPORT);
 
     if (cached) {
       this.tableData = cached;
@@ -91,7 +91,7 @@ export class CategoryWiseReportComponent implements OnInit, OnChanges {
       return;
     }
 
-    const request: ExpenseFilterRequest = {
+    const request: TransactionFilterRequest = {
       fromDate: this.filter.fromDate,
       toDate: this.filter.toDate,
       minAmount: this.filter.minAmount ?? 0,
@@ -107,7 +107,7 @@ export class CategoryWiseReportComponent implements OnInit, OnChanges {
 
         this.categoryWiseReportResponse = [...this.tableData];
 
-        this.cacheService.set(NavigationURLs.CATEGORY_WISE_EXPENSE_REPORT, this.tableData);
+        this.cacheService.set(NavigationURLs.CATEGORY_WISE_TRANSACTION_REPORT, this.tableData);
 
         this.loadColumnConfiguration();
 
@@ -151,7 +151,7 @@ export class CategoryWiseReportComponent implements OnInit, OnChanges {
   }
 
   refreshData(): void {
-    this.cacheService.clear(NavigationURLs.CATEGORY_WISE_EXPENSE_REPORT);
+    this.cacheService.clear(NavigationURLs.CATEGORY_WISE_TRANSACTION_REPORT);
 
     this.loadGrid();
   }
@@ -193,8 +193,8 @@ export class CategoryWiseReportComponent implements OnInit, OnChanges {
       },
 
       {
-        title: 'Total Expense',
-        field: 'totalExpense',
+        title: 'Total Transaction',
+        field: 'totalTransaction',
         sorter: 'alphanum',
         minWidth: 150,
         formatter: this.amountColorFormatter.bind(this),

@@ -1,0 +1,63 @@
+<div #adjustmentPopup class="modal fade" id="adjustmentPopup" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Transaction Adjustment</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button #btnCloseDetailsPopup class="btn-close" (click)="closePopup()" data-bs-dismiss="modal">✕</button>
+      </div>
+
+      <form [formGroup]="transactionAdjustmentForm" (ngSubmit)="submitTransactionAdjustment()">
+        <div class="modal-body">
+          @for (account of accountList; track account.id) {
+            <div class="row align-items-end g-3 mb-3" [formGroupName]="account.id">
+              <div class="col-md-1">
+                <label class="form-label fw-bold">
+                  {{ account.configurationName }}
+                </label>
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">Choose a date</label>
+                <input type="date" class="form-control" formControlName="transactionDate" (change)="dateChange(account)" />
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">Available in record</label>
+                <input type="number" class="form-control" formControlName="availableBalance" readonly />
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">Available in your hand</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="availableInHand"
+                  (keydown)="globalService.validateAmount($event)"
+                  (focusout)="calculateAmount(account)"
+                />
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Spent/Gain</label>
+                <input type="number" class="form-control" formControlName="adjustmentAmount" readonly />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Source and reasons</label>
+
+                <input type="text" class="form-control" placeholder="Type something" formControlName="sourceOrReason" />
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Save</button>
+
+          <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+
+          <button class="btn btn-warning" type="reset">Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

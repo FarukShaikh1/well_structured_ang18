@@ -133,8 +133,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
           this.moduleList = this.localStorageService.getLoggedInUserPermissions() || [];
 
           this.moduleList = this.moduleList.filter((module: any) => {
-            // Expenses require View + Add
-            if (module.moduleName === RoutePathTitles.EXPENSES) {
+            // Transactions require View + Add
+            if (module.moduleName === RoutePathTitles.TRANSACTIONS) {
               return module.view === true && module.add === true;
             }
             // Other modules require View
@@ -368,12 +368,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.router.navigate([NavigationURLs.CLIENT_LIST]);
   }
 
-  navigateToExpenseList() {
-    this.router.navigate([NavigationURLs.EXPENSE_LIST]);
+  navigateToTransactionList() {
+    this.router.navigate([NavigationURLs.TRANSACTION_LIST]);
   }
 
-  navigateToExpenseSummaryList() {
-    this.router.navigate([NavigationURLs.EXPENSE_SUMMARY_LIST]);
+  navigateToTransactionSummaryList() {
+    this.router.navigate([NavigationURLs.TRANSACTION_SUMMARY_LIST]);
   }
 
   navigateToDayList() {

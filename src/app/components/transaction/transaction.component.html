@@ -2,20 +2,25 @@
   <!-- ================= TABS ================= -->
   <div class="app-tabs">
     <!-- Transaction List -->
-    <button type="button" class="app-tab" [class.active]="activeTab === TransactionTabs.EXPENSE_LIST" (click)="goToTab(TransactionTabs.EXPENSE_LIST)">
+    <button
+      type="button"
+      class="app-tab"
+      [class.active]="activeTab === TransactionTabs.TRANSACTION_LIST"
+      (click)="goToTab(TransactionTabs.TRANSACTION_LIST)"
+    >
       <i class="fa fa-list"></i>
-      <span>{{ TransactionTabs.EXPENSE_LIST }}</span>
+      <span>{{ TransactionTabs.TRANSACTION_LIST }}</span>
     </button>
 
     <!-- Transaction Summary -->
     <button
       type="button"
       class="app-tab"
-      [class.active]="activeTab === TransactionTabs.EXPENSE_SUMMARY"
-      (click)="goToTab(TransactionTabs.EXPENSE_SUMMARY)"
+      [class.active]="activeTab === TransactionTabs.TRANSACTION_SUMMARY"
+      (click)="goToTab(TransactionTabs.TRANSACTION_SUMMARY)"
     >
       <i class="fa fa-table"></i>
-      <span>{{ TransactionTabs.EXPENSE_SUMMARY }}</span>
+      <span>{{ TransactionTabs.TRANSACTION_SUMMARY }}</span>
     </button>
 
     <!-- Balance Summary -->
@@ -33,11 +38,11 @@
     <button
       type="button"
       class="app-tab"
-      [class.active]="activeTab === TransactionTabs.EXPENSE_REPORT"
-      (click)="goToTab(TransactionTabs.EXPENSE_REPORT)"
+      [class.active]="activeTab === TransactionTabs.TRANSACTION_REPORT"
+      (click)="goToTab(TransactionTabs.TRANSACTION_REPORT)"
     >
       <i class="fa fa-bar-chart"></i>
-      <span>{{ TransactionTabs.EXPENSE_REPORT }}</span>
+      <span>{{ TransactionTabs.TRANSACTION_REPORT }}</span>
     </button>
 
     <!-- Category Wise Report -->
@@ -143,20 +148,22 @@
 
     <!-- ================= TAB CONTENT ================= -->
     @switch (activeTab) {
-      @case (TransactionTabs.EXPENSE_LIST) {
+      @case (TransactionTabs.TRANSACTION_LIST) {
         <app-transaction-list
           [filter]="filter"
           [allowAdd]="allowAdd"
           (openTransaction)="transactionDetails($event)"
+          (openTransactionAdjustment)="transactionAdjustment()"
           (deleteTransactionEvent)="deleteTransaction($event)"
         ></app-transaction-list>
       }
 
-      @case (TransactionTabs.EXPENSE_SUMMARY) {
+      @case (TransactionTabs.TRANSACTION_SUMMARY) {
         <app-transaction-summary
           [filter]="filter"
           [allowAdd]="allowAdd"
           (openTransaction)="transactionDetails($event)"
+          (openTransactionAdjustment)="transactionAdjustment()"
           (deleteTransactionEvent)="deleteTransaction($event)"
         ></app-transaction-summary>
       }
@@ -165,7 +172,7 @@
         <app-transaction-balance [filter]="filter"></app-transaction-balance>
       }
 
-      @case (TransactionTabs.EXPENSE_REPORT) {
+      @case (TransactionTabs.TRANSACTION_REPORT) {
         <app-transaction-report [filter]="filter" [reportType]="reportType"></app-transaction-report>
       }
 
@@ -184,9 +191,11 @@
 
     <!-- ================= COMMON POPUPS ================= -->
     <app-transaction-details [lastTransactionDate]="lastTransactionDate"></app-transaction-details>
+    <app-transaction-adjustment></app-transaction-adjustment>
 
     <app-confirmation-dialog (outputAction)="handleConfirmResult($event)"></app-confirmation-dialog>
 
     <button id="openDetailsButton" type="button" data-bs-toggle="modal" data-bs-target="#detailsPopup" style="display: none"></button>
+    <button id="openAdjustmentButton" type="button" data-bs-toggle="modal" data-bs-target="#adjustmentPopup" style="display: none"></button>
   </div>
 </div>

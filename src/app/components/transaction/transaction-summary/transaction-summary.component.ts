@@ -4,7 +4,7 @@ import { ColumnDefinition } from 'tabulator-tables';
 
 import { ApplicationConstantHtml, ApplicationModules, ApplicationTableConstants, NavigationURLs } from '../../../../utils/application-constants';
 
-import { ExpenseFilterRequest } from '../../../interfaces/expense-filter-request';
+import { TransactionFilterRequest } from '../../../interfaces/transaction-filter-request';
 
 import { CacheService } from '../../../services/cache/cache.service';
 import { GlobalService } from '../../../services/global/global.service';
@@ -29,11 +29,10 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
   @Input()
   allowAdd = true;
 
-  @Output()
-  openTransaction = new EventEmitter<string>();
+  @Output() openTransaction = new EventEmitter<string>();
+  @Output() openTransactionAdjustment = new EventEmitter<string>();
 
-  @Output()
-  deleteTransactionEvent = new EventEmitter<string>();
+  @Output() deleteTransactionEvent = new EventEmitter<string>();
 
   tableData: any[] = [];
 
@@ -51,7 +50,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
   allowColumnFilters = true;
 
   private initialized = false;
-  expensePermissions: ModulePermission = {
+  transactionPermissions: ModulePermission = {
     view: false,
     add: false,
     edit: false,
@@ -70,12 +69,12 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    this.expensePermissions = this.globalService.getModulePermission(ApplicationModules.DAY);
+    this.transactionPermissions = this.globalService.getModulePermission(ApplicationModules.DAY);
     this.initialized = true;
 
     this.loadGrid();
     this.globalService.reloadGrid$.subscribe((listName: string) => {
-      if (listName === ApplicationModules.EXPENSES) {
+      if (listName === ApplicationModules.TRANSACTIONS) {
         this.loadGrid();
       }
     });
@@ -110,7 +109,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
 
   generateOptionsMenu(rowData: Record<string, any>) {
     const menu = [];
-    if (this.expensePermissions.edit) {
+    if (this.transactionPermissions.edit) {
       menu.push({
         label: ApplicationConstantHtml.EDIT_LABLE,
         action: () => {
@@ -118,7 +117,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
         },
       });
     }
-    if (this.expensePermissions.delete) {
+    if (this.transactionPermissions.delete) {
       menu.push({
         label: ApplicationConstantHtml.DELETE_LABLE,
         action: () => {
@@ -132,7 +131,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
   loadGrid(): void {
     this.loaderService.showLoader('Loading transaction summary...');
 
-    const cached = this.cacheService.get<any[]>(NavigationURLs.EXPENSE_SUMMARY_LIST);
+    const cached = this.cacheService.get<any[]>(NavigationURLs.TRANSACTION_SUMMARY_LIST);
 
     if (cached) {
       this.tableData = cached;
@@ -148,7 +147,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
       return;
     }
 
-    const request: ExpenseFilterRequest = {
+    const request: TransactionFilterRequest = {
       fromDate: this.filter.fromDate,
       toDate: this.filter.toDate,
       minAmount: this.filter.minAmount ?? 0,
@@ -164,9 +163,9 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
 
         const accountData = this.tableData[0]?.accountData;
 
-        this.cacheService.set(NavigationURLs.EXPENSE_SUMMARY_LIST, this.tableData);
+        this.cacheService.set(NavigationURLs.TRANSACTION_SUMMARY_LIST, this.tableData);
 
-        this.cacheService.set(NavigationURLs.EXPENSE_SUMMARY_LIST + '_AccountColumns', accountData);
+        this.cacheService.set(NavigationURLs.TRANSACTION_SUMMARY_LIST + '_AccountColumns', accountData);
 
         this.loadColumnConfiguration();
 
@@ -212,7 +211,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
   }
 
   refreshData(): void {
-    this.cacheService.clear(NavigationURLs.EXPENSE_SUMMARY_LIST);
+    this.cacheService.clear(NavigationURLs.TRANSACTION_SUMMARY_LIST);
 
     this.loadGrid();
   }
@@ -252,7 +251,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
       },
     ];
 
-    const accountColumns = this.cacheService.get<any>(NavigationURLs.EXPENSE_SUMMARY_LIST + '_AccountColumns');
+    const accountColumns = this.cacheService.get<any>(NavigationURLs.TRANSACTION_SUMMARY_LIST + '_AccountColumns');
 
     if (accountColumns) {
       for (const key of Object.keys(accountColumns)) {
@@ -368,7 +367,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
         `;
       }
 
-      if (category === 'Expense') {
+      if (category === 'Transaction') {
         return `
           <span style="
             color:var(--danger-color);
@@ -402,12 +401,16 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
     this.openTransaction.emit('');
   }
 
+  transactionAdjustment(): void {
+    this.openTransactionAdjustment.emit();
+  }
+
   editTransaction(transactionGroupId: string): void {
     this.openTransaction.emit(transactionGroupId);
   }
 
   deleteTransaction(transactionGroupId: string): void {
     this.deleteTransactionEvent.emit(transactionGroupId);
-    this.globalService.triggerGridReload(ApplicationModules.EXPENSES);
+    this.globalService.triggerGridReload(ApplicationModules.TRANSACTIONS);
   }
 }

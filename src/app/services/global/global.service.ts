@@ -7,13 +7,13 @@ import { catchError, map } from 'rxjs/operators';
 import { CellComponent } from 'tabulator-tables';
 import { API_URL } from '../../../utils/api-url';
 import { DBConstants, DdlConfig, LocalStorageConstants, NavigationURLs, UserConfig } from '../../../utils/application-constants';
+import { ModulePermission } from '../../interfaces/module-permission';
 import { ModuleResponse } from '../../interfaces/module-response';
 import { ConfigurationService } from '../configuration/configuration.service';
-import { LocalStorageService } from '../local-storage/local-storage.service';
-import { RoleService } from '../role/role.service';
 import { FamilyService } from '../family/family.service';
-import { ModulePermission } from '../../interfaces/module-permission';
+import { LocalStorageService } from '../local-storage/local-storage.service';
 import { PermissionService } from '../permission/permission.service';
+import { RoleService } from '../role/role.service';
 
 @Injectable({
   providedIn: 'root',
@@ -424,5 +424,19 @@ export class GlobalService {
         console.error('Error fetching user list', error);
       },
     });
+  }
+
+  removeTransactionGridFromLocalStorage() {
+    localStorage.removeItem(NavigationURLs.TRANSACTION_LIST);
+    localStorage.removeItem(NavigationURLs.TRANSACTION_LIST + '_col');
+
+    localStorage.removeItem(NavigationURLs.TRANSACTION_SUMMARY_LIST);
+    localStorage.removeItem(NavigationURLs.TRANSACTION_SUMMARY_LIST + '_col');
+
+    localStorage.removeItem(NavigationURLs.TRANSACTION_REPORT);
+    localStorage.removeItem(NavigationURLs.TRANSACTION_REPORT + '_col');
+
+    localStorage.removeItem(NavigationURLs.TRANSACTION_BALANCE_LIST);
+    localStorage.removeItem(NavigationURLs.TRANSACTION_BALANCE_LIST + '_col');
   }
 }

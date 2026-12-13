@@ -439,7 +439,7 @@ git pull origin <branch-name>
 Examples:
 
 ```text
-feat: add expense management screen
+feat: add transaction management screen
 fix: resolve transaction calculation issue
 refactor: improve common service methods
 style: format Angular components
