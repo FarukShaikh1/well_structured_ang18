@@ -48,8 +48,8 @@ export class LoginComponent implements OnDestroy {
     private localStorageService: LocalStorageService,
   ) {
     this.loginForm = this.fb.group({
-      userName: 'farukshaikh908@gmail.com',
-      password: 'Faruk@0701',
+      userName: '',
+      password: '',
     });
   }
   parameters = '';

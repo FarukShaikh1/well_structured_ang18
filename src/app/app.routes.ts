@@ -17,6 +17,7 @@ import { FoodMenuComponent } from './components/food-menu/food-menu.component';
 import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
 import { LoginComponent } from './components/login/login.component';
 import { MobileMenuComponent } from './components/mobile-menu/mobile-menu.component';
+import { NewsArticleComponent } from './components/news-article/news-article.component';
 import { OTPVerificationComponent } from './components/otp-verification/otp-verification.component';
 import { SiteUnderDevelopmentComponent } from './components/shared/site-under-development/site-under-development.component';
 import { SignupComponent } from './components/sign-up/sign-up.component';
@@ -52,6 +53,21 @@ export const routes: Routes = [
         title: RoutePathTitles.FOOD_MENU,
         component: FoodMenuComponent,
       },
+      {
+        path: RoutePath.ROUTINE,
+        title: RoutePathTitles.ROUTINE,
+        component: RoutineComponent,
+      },
+      {
+        path: RoutePath.BUDGET,
+        title: RoutePathTitles.BUDGET,
+        component: BudgetComponent,
+      },
+      {
+        path: RoutePath.CREDENTIALS,
+        title: RoutePathTitles.CREDENTIALS,
+        component: CredentialsComponent,
+      },
 
       {
         path: RoutePath.FAMILY_GRAPH,
@@ -62,6 +78,15 @@ export const routes: Routes = [
         path: RoutePath.OWNER_PROFILE,
         title: RoutePathTitles.OWNER_PROFILE,
         component: MyProfileComponent,
+      },
+      {
+        path: RoutePath.MOBILE_MENU,
+        component: MobileMenuComponent,
+      },
+      {
+        path: RoutePath.NEWS_ARTICLE,
+        title: RoutePathTitles.NEWS_ARTICLE,
+        component: NewsArticleComponent,
       },
 
       // AUTHENTICATED GROUP
@@ -97,11 +122,6 @@ export const routes: Routes = [
               moduleName: ApplicationModules.USERS,
             },
           },
-          // {
-          //   path: 'user-registration-approval',
-          //   component: UserRegistrationApprovalComponent
-          // },
-
           {
             path: RoutePath.USER_PERMISSIONS,
             title: RoutePathTitles.USER_PERMISSIONS,
@@ -147,11 +167,6 @@ export const routes: Routes = [
             title: RoutePathTitles.CREDENTIALS,
             component: CredentialsComponent,
           },
-          // {
-          //   path: RoutePath.FOOD_PICKER,
-          //   title: RoutePathTitles.FOOD_PICKER,
-          //   component: DailyFoodPickerComponent
-          // },
           {
             path: RoutePath.FOOD_MENU,
             title: RoutePathTitles.FOOD_MENU,
@@ -193,17 +208,8 @@ export const routes: Routes = [
     component: OTPVerificationComponent,
   },
   {
-    path: RoutePath.OWNER_PROFILE,
-    title: RoutePathTitles.OWNER_PROFILE,
-    component: MyProfileComponent,
-  },
-  {
     path: RoutePath.UNDER_DEVELOPMENT,
     component: SiteUnderDevelopmentComponent,
-  },
-  {
-    path: RoutePath.MOBILE_MENU,
-    component: MobileMenuComponent,
   },
   {
     path: '**',

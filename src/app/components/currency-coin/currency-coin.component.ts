@@ -25,6 +25,7 @@ import { LocalStorageService } from '../../services/local-storage/local-storage.
 
 import { CurrencyCoinDetailsComponent } from '../currency-coin-details/currency-coin-details.component';
 import { MyProfileComponent } from '../my-profile/my-profile.component';
+import { NewsArticleComponent } from '../news-article/news-article.component';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog.component';
 import { PrintColumnDefinition, TabulatorGridComponent } from '../shared/tabulator-grid/tabulator-grid.component';
 import { ToasterComponent } from '../shared/toaster/toaster.component';
@@ -42,6 +43,7 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
     CurrencyCoinDetailsComponent,
     TruncatePipe,
     MyProfileComponent,
+    NewsArticleComponent,
   ],
 })
 export class CurrencyCoinComponent implements OnInit, AfterViewInit, OnDestroy {

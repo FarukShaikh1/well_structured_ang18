@@ -176,6 +176,7 @@ export const NavigationURLs = {
   EMERGENCY_RETURN_REPORT: '/home/emergency-return-report',
   REPORT_LIST: '/home/transactions/reports',
   CURRENCY_LIST: '/home/currency-coin',
+  NEWS_ARTICLE: '/home/news-article',
   CURRENCY_SUMMARY: '/home/currency-summary',
   CURRENCY_GALLERY: '/home/currency-gallery',
   ALL_NOTIFICATIONS: '/home/notifications',
@@ -189,6 +190,7 @@ export const NavigationURLs = {
 export const RoutePath = {
   HOME: 'home',
   CURRENCY_LIST: 'currency-coin',
+  NEWS_ARTICLE: 'news-article',
   OWNER_PROFILE: 'owner-profile',
   TRANSACTIONS: 'transactions',
   DAY_LIST: 'day',
@@ -219,6 +221,7 @@ export const RoutePath = {
 export const RoutePathTitles = {
   HOME: 'Home',
   CURRENCY_LIST: 'Currency Coin',
+  NEWS_ARTICLE: 'News Article',
   OWNER_PROFILE: 'Owner Profile',
   TRANSACTIONS: 'Transactions',
   DAY_LIST: 'Special Occasion Days',
