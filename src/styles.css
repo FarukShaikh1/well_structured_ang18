@@ -2253,6 +2253,9 @@ select,
 textarea {
   max-width: 100%;
 }
+.input-group {
+  flex-wrap: nowrap !important;
+}
 
 .table-container,
 .card,

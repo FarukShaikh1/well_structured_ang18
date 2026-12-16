@@ -80,10 +80,6 @@ export const routes: Routes = [
         component: MyProfileComponent,
       },
       {
-        path: RoutePath.MOBILE_MENU,
-        component: MobileMenuComponent,
-      },
-      {
         path: RoutePath.NEWS_ARTICLE,
         title: RoutePathTitles.NEWS_ARTICLE,
         component: NewsArticleComponent,
@@ -188,27 +184,37 @@ export const routes: Routes = [
     ],
   },
   {
+    path: RoutePath.MOBILE_MENU,
+    component: MobileMenuComponent,
+  },
+  {
     path: RoutePath.LOGIN,
+    title: RoutePathTitles.LOGIN,
     component: LoginComponent,
   },
   {
     path: RoutePath.FORGOT_PASSWORD,
+    title: RoutePathTitles.FORGOT_PASSWORD,
     component: ForgotPasswordComponent,
   },
   {
     path: RoutePath.SIGNUP,
+    title: RoutePathTitles.SIGNUP,
     component: SignupComponent,
   },
   {
-    path: 'email-verification',
+    path: RoutePath.EMAIL_VERIFICATION,
+    title: RoutePathTitles.EMAIL_VERIFICATION,
     component: EmailVerificationComponent,
   },
   {
     path: RoutePath.OTP_VERIFICATION,
+    title: RoutePathTitles.OTP_VERIFICATION,
     component: OTPVerificationComponent,
   },
   {
     path: RoutePath.UNDER_DEVELOPMENT,
+    title: RoutePathTitles.UNDER_DEVELOPMENT,
     component: SiteUnderDevelopmentComponent,
   },
   {

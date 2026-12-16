@@ -44,10 +44,11 @@
             <span>Refresh</span>
           </button>
         }
-
-        <button type="button" class="grid-action-btn" title="Item count">
-          <span>{{ filteredCoinList.length }} items found</span>
-        </button>
+        @if (viewMode === CollectionTabs.GALLERY_VIEW) {
+          <button type="button" class="grid-action-btn" title="Item count">
+            <span>{{ filteredCoinList.length }} items found</span>
+          </button>
+        }
       </div>
     </div>
 
@@ -116,10 +117,11 @@
 
       <!-- Count and Add -->
       <div class="col-4 col-sm-4 col-md-5 col-lg-4 d-md-inline-flex d-none align-items-end justify-content-end gap-2">
-        <button type="button" class="grid-action-btn" title="Item count">
-          <span>{{ filteredCoinList.length }} items found</span>
-        </button>
-
+        @if (viewMode === CollectionTabs.GALLERY_VIEW) {
+          <button type="button" class="grid-action-btn" title="Item count">
+            <span>{{ filteredCoinList.length }} items found</span>
+          </button>
+        }
         @if (currencyPermissions.add) {
           <button type="button" class="grid-action-btn" title="Refresh" (click)="reloadData()">
             <i class="fa fa-refresh"></i>
