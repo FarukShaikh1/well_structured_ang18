@@ -1,43 +1,97 @@
 <!-- Upload Modal -->
-<div class="modal fade" id="uploadModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content">
       <!-- Header -->
       <div class="modal-header">
-        <h5 class="modal-title">
-          {{ isEditMode ? 'Edit Document' : 'Upload Document' }}
-        </h5>
+        <h5 class="modal-title" id="uploadModalLabel">Upload Document</h5>
 
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" [disabled]="isSaving"></button>
       </div>
 
       <!-- Body -->
       <div class="modal-body">
-        <!-- File Upload -->
-        <div class="mb-3">
-          <label class="form-label fw-bold">Select File</label>
-          <input type="file" (change)="onFileSelected($event)" class="form-control" />
+        <!-- File Upload Area -->
+        <div
+          class="document-drop-container"
+          [class.drag-active]="isDragging"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          (click)="triggerFileInput()"
+        >
+          <input #fileInput type="file" accept="*/*" hidden (click)="$event.stopPropagation()" (change)="onFileSelected($event)" />
+
+          @if (!selectedFile) {
+            <div class="text-center">
+              <i class="fa fa-cloud-upload fa-3x mb-3 text-primary"></i>
+
+              <h5>Drag & Drop Your File Here</h5>
+
+              <p class="text-muted mb-2">or Click to Browse</p>
+
+              <small class="text-muted"> Images, PDF, Word, Excel, PowerPoint and other files </small>
+            </div>
+          } @else {
+            <div class="text-center">
+              <i [class]="getFileIcon()" class="fa-3x mb-3"></i>
+
+              <h6 [title]="selectedFile.name">
+                {{ selectedFile.name }}
+              </h6>
+
+              <p class="text-muted mb-1">
+                {{ getFileExtension() }} •
+                {{ humanSize(selectedFile.size) }}
+              </p>
+
+              <span class="text-success">
+                <i class="fa fa-check-circle"></i>
+                File selected successfully
+              </span>
+
+              <p class="text-primary mt-2 mb-0">Click here to replace file</p>
+            </div>
+          }
         </div>
+
+        <!-- Remove Selected File -->
+        @if (selectedFile) {
+          <div class="text-end mt-2">
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeSelectedFile($event)">
+              <i class="fa fa-times"></i>
+              Remove File
+            </button>
+          </div>
+        }
 
         <!-- Document Name -->
-        <div class="mb-3">
-          <label class="form-label fw-bold">Document Name</label>
-          <input type="text" [(ngModel)]="documentName" class="form-control" placeholder="Enter document name" />
+        <div class="mt-4 mb-3">
+          <label class="form-label fw-bold"> Document Name </label>
+
+          <input type="text" [(ngModel)]="documentName" class="form-control" placeholder="Enter document name" maxlength="150" />
         </div>
 
-        <!-- Description -->
+        <!-- Keywords -->
         <div class="mb-3">
-          <label class="form-label fw-bold">Keywords for easy search</label>
-          <textarea [(ngModel)]="keywords" class="form-control" rows="3" placeholder="Enter keywords separated by spaces or commas"> </textarea>
+          <label class="form-label fw-bold"> Keywords for Easy Search </label>
+
+          <textarea [(ngModel)]="keywords" class="form-control" rows="3" placeholder="Enter keywords separated by spaces or commas"></textarea>
         </div>
       </div>
 
       <!-- Footer -->
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" [disabled]="isSaving">Close</button>
 
-        <button type="button" [disabled]="isSaving" class="btn btn-success" (click)="uploadFile()">
-          {{ isEditMode ? 'Update' : 'Upload' }}
+        <button type="button" class="btn btn-success" [disabled]="isSaving || !selectedFile" (click)="uploadFile()">
+          @if (isSaving) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Uploading...
+          } @else {
+            <i class="fa fa-upload me-2"></i>
+            Upload Document
+          }
         </button>
       </div>
     </div>

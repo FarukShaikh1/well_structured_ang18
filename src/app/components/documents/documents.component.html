@@ -1,18 +1,17 @@
 <div class="main-body">
-  <button id="openUploadDocumentButton" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal" style="display: none"></button>
-
   <div class="row">
     <div class="col-6 col-sm-8 col-md-6 col-lg-6 col-xl-5 pb-2">
       <input
         #searchInput
         [(ngModel)]="searchText"
-        (keyup)="applyFilter()"
+        (input)="applyFilter()"
         placeholder="Enter text to find the document"
         class="form-control form-control-lg text-dark bg-transparent"
       />
     </div>
+
     <div class="col-6 col-sm-4 col-md-6 col-lg-6 col-xl-7 text-end">
-      <button class="grid-action-btn" data-bs-toggle="modal" data-bs-target="#uploadModal">
+      <button type="button" class="grid-action-btn" (click)="openUploadModal()">
         <i class="fa fa-plus"></i>
         Upload New
       </button>
@@ -21,18 +20,29 @@
 
   <div class="row">
     <div class="grid col-12">
-      @if (filteredDocumentList && filteredDocumentList.length > 0) {
+      @if (filteredDocumentList.length > 0) {
         <div class="gallery-grid">
           @for (doc of filteredDocumentList; track doc.id) {
             <div class="gallery-item">
-              <img
-                [src]="doc.thumbnailPathSasUrl"
-                loading="lazy"
-                class="gallery-img blur-load"
-                (load)="removeBlur($event)"
-                [alt]="doc.uploadedFileName"
-              />
+              <!-- File thumbnail -->
+              <div class="document-thumbnail">
+                @if (isImage(doc)) {
+                  <img
+                    [src]="doc.thumbnailPathSasUrl || doc.previewUrl"
+                    loading="lazy"
+                    class="gallery-img blur-load"
+                    (load)="removeBlur($event)"
+                    [alt]="doc.uploadedFileName"
+                  />
+                } @else {
+                  <div class="file-icon">
+                    <i [class]="getFileIcon(doc)"></i>
+                    <span>{{ getFileExtension(doc) }}</span>
+                  </div>
+                }
+              </div>
 
+              <!-- Document details -->
               <div class="gallery-caption">
                 <h5 [title]="doc.uploadedFileName">
                   {{ doc.uploadedFileName | truncate: 20 }}
@@ -42,22 +52,29 @@
                   {{ doc.documentName | truncate: 20 }}
                 </p>
 
-                <p style="margin-bottom: 0">{{ doc.documentType }} • {{ humanSize(doc.sizeBytes) }}</p>
+                <p style="margin-bottom: 0">
+                  {{ getFileExtension(doc) }} •
+                  {{ humanSize(doc.sizeBytes) }}
+                </p>
 
                 <p style="margin-bottom: 0">
                   Uploaded on -
-                  {{ DateUtils.formatDateString(doc.uploadedOn) }} 1
+                  {{ DateUtils.formatDateString(doc.uploadedOn) }}
                 </p>
 
-                <button (click)="download(doc)" class="btn btn-outline-info grid-action-btn" title="Download">
-                  <i class="fa fa-download"></i>
-                </button>
+                <div class="mt-2 gap-2">
+                  <button type="button" class="btn btn-outline-info grid-action-btn" (click)="download(doc)" title="Download">
+                    <i class="fa fa-download"></i>
+                  </button>
 
-                <button (click)="deleteDocument(doc.id)" class="btn btn-outline-danger grid-action-btn" title="Delete">
-                  <i class="fa fa-trash"></i>
-                </button>
+                  <button type="button" class="btn btn-outline-warning grid-action-btn" (click)="openPreview(doc)" title="Preview">
+                    <i class="fa fa-eye"></i>
+                  </button>
 
-                <button (click)="openPreview(doc)" class="btn btn-outline-warning grid-action-btn" title="Open">Open</button>
+                  <button type="button" class="btn btn-outline-danger grid-action-btn" (click)="deleteDocument(doc.id)" title="Delete">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </div>
               </div>
             </div>
           }
@@ -65,9 +82,9 @@
       } @else if (!loading) {
         <div class="col-12 mt-4">
           <div class="alert alert-info text-center" role="alert">
-            <strong>You have not uploaded any document yet.</strong>
+            <strong>No documents found.</strong>
             <br />
-            You can upload documents to make them available for future reference.
+            Upload documents to make them available for future reference.
           </div>
         </div>
       }
@@ -88,24 +105,45 @@
     </div>
   </div>
 
-  <!-- Preview Modal -->
-  <div class="modal" *ngIf="showPreview">
-    <div class="modal-backdrop" (click)="closePreview()"></div>
+  <!-- Document Preview Modal -->
+  @if (showPreview) {
+    <div class="document-preview-modal">
+      <div class="modal-backdrop" (click)="closePreview()"></div>
 
-    <div class="modal-content">
-      <div class="modal-header">
-        <div>{{ previewFileName }}</div>
-        <button class="btn-close" (click)="closePreview()"></button>
+      <div class="document-preview-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            {{ previewFileName }}
+          </h5>
+
+          <button type="button" class="btn-close" (click)="closePreview()"></button>
+        </div>
+
+        <div class="preview-body">
+          @if (previewUrl && previewType === 'image') {
+            <img [src]="previewUrl" class="image-preview" [alt]="previewFileName" />
+          } @else if (previewUrl && previewType === 'pdf') {
+            <iframe [src]="previewUrl | safeUrl" class="preview-iframe" title="PDF Preview"></iframe>
+          } @else {
+            <div class="text-center p-5">
+              <i class="fa fa-file fa-4x mb-3"></i>
+
+              <h5>Preview not available</h5>
+
+              <p>This file format cannot be previewed directly in your browser. Please download the file to view it.</p>
+
+              <button type="button" class="btn btn-success" (click)="download(selectedDocument)">
+                <i class="fa fa-download me-2"></i>
+                Download Document
+              </button>
+            </div>
+          }
+        </div>
       </div>
-
-      <div class="preview-body">
-        <iframe *ngIf="previewUrl" [src]="previewUrl | safeUrl" class="preview-iframe"></iframe>
-      </div>
-
-      <div class="modal-footer"></div>
     </div>
-  </div>
+  }
 </div>
 
-<app-documents-upload></app-documents-upload>
+<app-documents-upload (saved)="onDocumentSaved()"></app-documents-upload>
+
 <app-toaster></app-toaster>

@@ -1,150 +1,250 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, Renderer2 } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApplicationModules } from '../../../utils/application-constants';
-import { SafeUrlPipe } from '../../common/safe-url.pipe';
-import { DocumentItem } from '../../interfaces/document-item';
-import { DocumentRequest } from '../../interfaces/document-request';
+import { firstValueFrom } from 'rxjs';
+
 import { DocumentService } from '../../services/document/document.service';
-import { GlobalService } from '../../services/global/global.service';
 
 @Component({
   selector: 'app-documents-upload',
   standalone: true,
-  imports: [CommonModule, FormsModule, SafeUrlPipe],
+  imports: [CommonModule, FormsModule],
   templateUrl: './documents-upload.component.html',
   styleUrl: './documents-upload.component.css',
 })
 export class DocumentsUploadComponent {
-  @Input() document: any; // null = add, object = edit
-  @Output() saved = new EventEmitter<void>();
+  @ViewChild('fileInput')
+  fileInput!: ElementRef<HTMLInputElement>;
 
-  model: DocumentRequest = {
-    id: '',
-    file: null,
-    documentName: '',
-    keywords: '',
-  };
-  isSaving: boolean = false;
-  constructor(
-    private documentService: DocumentService,
-    private renderer: Renderer2,
-    private globalService: GlobalService,
-  ) {}
+  @Output()
+  saved = new EventEmitter<void>();
 
-  // ngOnChanges() {
-  //   if (this.document) {
-  //     // EDIT MODE
-  //     this.isEditMode = true;
-  //     this.documentName = this.document.documentName;
-  //     this.keywords = this.document.keywords;
-  //   } else {
-  //     // ADD MODE
-  //     this.isEditMode = false;
-  //     this.resetForm();
-  //   }
-  // }
-  isEditMode = false;
-
-  userId = ''; // populate from authentication token or parent component
-  documents: DocumentItem[] = [];
-  searchText = '';
-  loading = false;
   selectedFile: File | null = null;
-  documentName: string = '';
-  keywords: string = '';
 
-  // preview
-  previewUrl: string | null = null; // blob or SAS url
-  previewFileName = '';
-  previewContentType = '';
-  showPreview = false;
+  documentName = '';
+  keywords = '';
 
-  openUpload() {
-    const modalEl = document.getElementById('uploadModal');
-    const model = document.getElementById('detailsPopup');
-    if (model) {
-      this.renderer.setStyle(model, 'display', 'block');
+  userId = '';
+
+  isSaving = false;
+  isDragging = false;
+
+  constructor(private documentService: DocumentService) {}
+
+  ngOnInit(): void {
+    this.userId = localStorage.getItem('userId') || '';
+  }
+
+  // ---------------------------------------
+  // File selection
+  // ---------------------------------------
+
+  triggerFileInput(): void {
+    if (this.isSaving) return;
+
+    this.fileInput.nativeElement.click();
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    const file = input.files?.[0];
+
+    if (file) {
+      this.setSelectedFile(file);
+    }
+
+    // Allows selecting the same file again.
+    input.value = '';
+  }
+
+  private setSelectedFile(file: File): void {
+    this.selectedFile = file;
+
+    // Automatically populate document name.
+    if (!this.documentName.trim()) {
+      this.documentName = file.name.replace(/\.[^/.]+$/, '');
     }
   }
 
-  onFileSelected(event: any) {
-    this.selectedFile = event.target.files[0] || null;
+  // ---------------------------------------
+  // Drag and Drop
+  // ---------------------------------------
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!this.isSaving) {
+      this.isDragging = true;
+    }
   }
-  async uploadFile() {
-    if (!this.selectedFile) return;
-    this.isSaving = true;
 
-    const formData = new FormData();
-    formData.append('file', this.selectedFile);
-    formData.append('userId', this.userId);
-    formData.append('documentName', this.documentName);
-    formData.append('keywords', this.keywords);
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
 
-    await this.documentService.uploadDocument(formData).toPromise();
+    this.isDragging = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.isDragging = false;
+
+    if (this.isSaving) return;
+
+    const file = event.dataTransfer?.files?.[0];
+
+    if (file) {
+      this.setSelectedFile(file);
+    }
+  }
+
+  // ---------------------------------------
+  // Remove selected file
+  // ---------------------------------------
+
+  removeSelectedFile(event?: Event): void {
+    event?.stopPropagation();
+
+    if (this.isSaving) return;
 
     this.selectedFile = null;
-    const modalEl = document.getElementById('uploadModal');
-    if (modalEl) (window as any).bootstrap.Modal.getInstance(modalEl)?.hide();
-    this.globalService.triggerGridReload(ApplicationModules.DOCUMENT);
-    this.isSaving = false;
-  }
-
-  save() {
-    if (this.isEditMode) {
-      this.model = {
-        id: this.document.id,
-        documentName: this.documentName,
-        keywords: this.keywords,
-        file: null,
-      };
-
-      this.documentService.updateDocument(this.model).subscribe(() => {
-        this.saved.emit();
-        this.closeModal();
-      });
-    } else {
-      this.model = {
-        id: null,
-        documentName: this.documentName,
-        keywords: this.keywords,
-        file: this.selectedFile,
-      };
-
-      // this.documentService.uploadDocument(
-
-      // ).subscribe(() => {
-      //   this.saved.emit();
-      //   this.closeModal();
-      // });
-    }
-  }
-
-  // Open preview using SAS URL (preferred)
-  async openPreview(doc: DocumentItem) {
-    this.previewFileName = doc.fileName;
-    this.previewContentType = doc.contentType;
-    // const resp = await this.documentService.getDocumentU(doc.id).toPromise();
-    // this.previewUrl = resp.url;
-    this.showPreview = true;
-  }
-
-  closePreview() {
-    this.showPreview = false;
-    this.previewUrl = null;
-  }
-
-  resetForm() {
     this.documentName = '';
     this.keywords = '';
-    this.selectedFile = null;
+
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = '';
+    }
   }
 
-  closeModal() {
-    const modal = document.getElementById('uploadModal');
-    if (modal) {
-      // const bsModal = bootstrap.Modal.getInstance(modal);
-      // bsModal?.hide();
+  // ---------------------------------------
+  // File information
+  // ---------------------------------------
+
+  getFileExtension(): string {
+    if (!this.selectedFile) return '';
+
+    const extension = this.selectedFile.name.split('.').pop();
+
+    return extension ? extension.toUpperCase() : 'FILE';
+  }
+
+  getFileIcon(): string {
+    const extension = this.getFileExtension();
+
+    const icons: Record<string, string> = {
+      JPG: 'fa fa-file-image text-info',
+      JPEG: 'fa fa-file-image text-info',
+      PNG: 'fa fa-file-image text-info',
+      GIF: 'fa fa-file-image text-info',
+      WEBP: 'fa fa-file-image text-info',
+      BMP: 'fa fa-file-image text-info',
+
+      PDF: 'fa fa-file-pdf text-danger',
+
+      DOC: 'fa fa-file-word text-primary',
+      DOCX: 'fa fa-file-word text-primary',
+
+      XLS: 'fa fa-file-excel text-success',
+      XLSX: 'fa fa-file-excel text-success',
+      CSV: 'fa fa-file-excel text-success',
+
+      PPT: 'fa fa-file-powerpoint text-warning',
+      PPTX: 'fa fa-file-powerpoint text-warning',
+
+      TXT: 'fa fa-file-lines text-secondary',
+      RTF: 'fa fa-file-lines text-secondary',
+
+      ZIP: 'fa fa-file-zipper text-secondary',
+    };
+
+    return icons[extension] || 'fa fa-file text-secondary';
+  }
+
+  humanSize(bytes: number): string {
+    if (!bytes) return '0 B';
+
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+
+    let index = 0;
+    let value = bytes;
+
+    while (value >= 1024 && index < units.length - 1) {
+      value /= 1024;
+      index++;
+    }
+
+    return `${value.toFixed(1)} ${units[index]}`;
+  }
+
+  // ---------------------------------------
+  // Upload
+  // ---------------------------------------
+
+  async uploadFile(): Promise<void> {
+    if (!this.selectedFile || this.isSaving) {
+      return;
+    }
+
+    if (!this.userId) {
+      return;
+    }
+
+    this.isSaving = true;
+
+    try {
+      const formData = new FormData();
+
+      formData.append('file', this.selectedFile);
+      formData.append('userId', this.userId);
+      formData.append('documentName', this.documentName.trim());
+      formData.append('keywords', this.keywords.trim());
+
+      await firstValueFrom(this.documentService.uploadDocument(formData));
+
+      this.closeModal();
+
+      this.resetForm();
+
+      this.saved.emit();
+    } catch (error) {
+      console.error('Error uploading document', error);
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  // ---------------------------------------
+  // Modal
+  // ---------------------------------------
+
+  private closeModal(): void {
+    const modalEl = document.getElementById('uploadModal');
+
+    if (modalEl) {
+      const bootstrap = (window as any).bootstrap;
+
+      bootstrap?.Modal.getInstance(modalEl)?.hide();
+    }
+  }
+
+  // ---------------------------------------
+  // Reset
+  // ---------------------------------------
+
+  resetForm(): void {
+    this.selectedFile = null;
+
+    this.documentName = '';
+    this.keywords = '';
+
+    this.isDragging = false;
+
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = '';
     }
   }
 }
