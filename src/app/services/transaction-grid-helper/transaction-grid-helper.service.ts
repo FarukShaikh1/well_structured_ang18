@@ -134,7 +134,7 @@ export class TransactionGridHelperService {
       cssVariable = 'var(--success-color)';
     }
 
-    if (category === 'Transaction') {
+    if (category === 'Expense') {
       cssVariable = 'var(--danger-color)';
     }
 

@@ -3,7 +3,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h4 class="modal-title">Add Transaction</h4>
-        <button #btnCloseDetailsPopup class="btn-close" (click)="closePopup()" data-bs-dismiss="modal">✕</button>
+        <button #btnCloseDetailsPopup class="btn-close" (click)="closePopup()" data-bs-dismiss="modal"></button>
       </div>
 
       <div class="modal-body">
@@ -88,10 +88,10 @@
                       </label>
                       <label
                         class="category-option transaction"
-                        [class.active]="transactionDetailsForm.get('category_' + account.id)?.value === 'transaction'"
-                        (click)="toggleCategory(account.id, 'transaction')"
+                        [class.active]="transactionDetailsForm.get('category_' + account.id)?.value === 'expense'"
+                        (click)="toggleCategory(account.id, 'expense')"
                       >
-                        Transaction
+                        Expense
                       </label>
                     </div>
                   </div>
@@ -107,7 +107,7 @@
                 <div class="col-12 mt-4">
                   <div class="alert alert-info text-center" role="alert">
                     <strong>Accounts not configured.</strong><br />
-                    Please add accounts to manage your transactions and income.
+                    Please add accounts to manage your expense and income.
                     <br />
                     You can configure your account list from settings page.
                   </div>

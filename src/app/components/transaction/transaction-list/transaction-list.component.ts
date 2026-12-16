@@ -171,10 +171,10 @@ export class TransactionListComponent implements OnInit, OnChanges {
       const category = item.subCategoryName?.toLowerCase() ?? '';
       const description = item.description?.toLowerCase() ?? '';
       const textMatch = !search || source.includes(search) || category.includes(search) || description.includes(search);
-      const transaction = Number(item.transaction) || 0;
+      const expense = Number(item.expense) || 0;
       const income = Number(item.income) || 0;
-      const minMatch = min === 0 || (transaction !== 0 && Math.abs(transaction) >= min) || (income !== 0 && Math.abs(income) >= min);
-      const maxMatch = max === 0 || (transaction !== 0 && Math.abs(transaction) <= max) || (income !== 0 && Math.abs(income) <= max);
+      const minMatch = min === 0 || (expense !== 0 && Math.abs(expense) >= min) || (income !== 0 && Math.abs(income) >= min);
+      const maxMatch = max === 0 || (expense !== 0 && Math.abs(expense) <= max) || (income !== 0 && Math.abs(income) <= max);
       return textMatch && minMatch && maxMatch;
     });
   }
@@ -200,7 +200,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
   loadColumnConfiguration(): void {
     this.columnConfig = [
       {
-        title: 'Transaction Date',
+        title: 'Date',
         field: 'transactionDate',
         sorter: 'alphanum',
         formatter: this.dateFormatter.bind(this),
@@ -218,7 +218,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
       },
 
       {
-        title: 'Get From/Paid To',
+        title: 'Get From / Paid To',
         field: 'sourceOrReason',
         sorter: 'alphanum',
         formatter: this.getColorForText.bind(this),
@@ -247,7 +247,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
 
       {
         title: 'Debit',
-        field: 'transaction',
+        field: 'expense',
         sorter: 'alphanum',
         formatter: this.debitAmountColorFormatter.bind(this),
         bottomCalc: 'sum',

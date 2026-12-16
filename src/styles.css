@@ -1,4 +1,5 @@
 :root {
+  --primary-color: #f59e0b;
   --theme-bg: #f8f9fa;
   --theme-card-bg: #ffffff;
   --theme-text: #363636;
@@ -251,8 +252,8 @@ input[type='checkbox'] {
 }
 
 input[type='checkbox']:checked {
-  background-color: var(--warning-color);
-  border-color: var(--warning-color);
+  background-color: var(--warning-color) !important;
+  border-color: var(--warning-color) !important;
 }
 
 input[type='checkbox']:checked::after {
@@ -445,8 +446,8 @@ td {
 .dropdown-item.active,
 .dropdown-item:active,
 .dropdown-menu li .dropdown-item:hover {
-  background-color: var(--theme-secondary-bg);
-  color: var(--warning-color);
+  background-color: var(--theme-secondary-bg) !important;
+  color: var(--warning-color) !important;
 }
 
 ::-webkit-scrollbar {
@@ -672,7 +673,8 @@ body.dark-mode .tabulator .tabulator-row.tabulator-odd {
 }
 
 .dropdown-item {
-  color: #656871;
+  color: var(--warning-color) !important;
+  cursor: pointer !important;
 }
 
 .btn {
@@ -708,7 +710,10 @@ ngb-typeahead-window.dropdown-menu {
 .tabulator-row .tabulator-cell.tabulator-editing {
   padding: 0.78571em;
 }
-
+.form-check {
+  background-color: var(--theme-secondary-bg);
+  margin-bottom: 0;
+}
 .form-check-input {
   width: 1.25rem;
   height: 1.25rem;
@@ -723,11 +728,11 @@ ngb-typeahead-window.dropdown-menu {
 }
 
 .form-check-input:checked {
-  background-color: var(--theme-bg);
-  border-color: #ff5c00;
   background-image: none;
   background-position: center;
   background-repeat: no-repeat;
+  background-color: var(--warning-color) !important;
+  border-color: var(--warning-color) !important;
 }
 
 .form-check-input:focus {
@@ -1118,6 +1123,13 @@ number {
   border-bottom: none;
 }
 
+.subtasks {
+  padding: 20px;
+  /* margin: 5px; */
+  background-color: var(--theme-secondary-bg);
+  border-radius: 10px;
+}
+
 .form-label {
   margin-bottom: 3px;
 }
@@ -1331,6 +1343,7 @@ select option {
   overflow: hidden;
   max-height: 300px;
   overflow-y: auto;
+  background-color: var(--theme-secondary-bg) !important;
 }
 
 .note-image,
@@ -2068,7 +2081,7 @@ body.dark-mode select {
   border-color: var(--theme-border) !important;
 }
 
-body.dark-mode .dropdown-item,
+/* body.dark-mode .dropdown-item, */
 body.dark-mode .form-check .form-check-label,
 body.dark-mode .tabulator-row-header {
   color: var(--theme-text) !important;
@@ -2681,6 +2694,7 @@ textarea {
 
 .app-tab:hover {
   background: var(--hover-bg, #f5f6f8);
+  color: var(--warning-color) !important;
 }
 
 /* =========================================================
@@ -2690,7 +2704,7 @@ textarea {
 .app-tab.active {
   background: var(--active-tab-bg, #ffffff);
 
-  color: var(--primary-color, #0d6efd);
+  color: var(--primary-color);
 
   font-weight: 600;
 }
@@ -2711,7 +2725,7 @@ textarea {
 
   border-radius: 3px 3px 0 0;
 
-  background: var(--primary-color, #0d6efd);
+  background: var(--primary-color);
 }
 
 .app-tab-content {

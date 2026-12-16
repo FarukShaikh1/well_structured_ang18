@@ -3,5 +3,5 @@ export interface TransactionAdjustmentRequest {
   transactionDate: string;
   sourceOrReason: string;
   transactionCategoryId: string;
-  category: 'income' | 'transaction';
+  category: 'income' | 'expense';
 }

@@ -367,7 +367,7 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
         `;
       }
 
-      if (category === 'Transaction') {
+      if (category === 'Expense') {
         return `
           <span style="
             color:var(--danger-color);
