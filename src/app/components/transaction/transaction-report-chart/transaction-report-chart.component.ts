@@ -38,7 +38,7 @@ export class TransactionReportChartComponent implements OnChanges {
     },
     scales: {
       x: {
-        ticks: { autoSkip: false, maxRotation: 45, minRotation: 45, color: this.getTextColor() },
+        ticks: { autoSkip: false, maxRotation: 90, minRotation: 90, color: this.getTextColor() },
         grid: { display: false },
       },
       y: {
@@ -51,7 +51,7 @@ export class TransactionReportChartComponent implements OnChanges {
     },
     datasets: {
       bar: {
-        barThickness: 20, // ✅ Fixed bar width
+        barThickness: 20, // ✅ I want it UI friendly
         maxBarThickness: 20,
       },
     },

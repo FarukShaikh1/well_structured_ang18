@@ -559,6 +559,55 @@ td {
   color: #ff0606;
 }
 
+.chart-container {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.chart-scroll {
+  min-height: 400px;
+}
+
+canvas {
+  display: block;
+}
+
+.chart-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legend-color.income {
+  background-color: #4caf50;
+}
+
+.legend-color.transaction {
+  background-color: #f44336;
+}
 .category-toggle {
   display: inline-flex;
   border: 2px solid var(--theme-border);

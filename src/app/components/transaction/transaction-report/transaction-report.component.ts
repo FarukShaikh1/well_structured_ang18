@@ -66,7 +66,14 @@ export class TransactionReportComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (this.initialized && changes['filter'] && !changes['filter'].firstChange) {
-      this.applyFilters();
+      if (
+        changes['filter'].currentValue.fromDate !== changes['filter'].previousValue.fromDate ||
+        changes['filter'].currentValue.toDate !== changes['filter'].previousValue.toDate
+      ) {
+        this.loadGrid();
+      } else {
+        this.applyFilters();
+      }
     }
   }
 
