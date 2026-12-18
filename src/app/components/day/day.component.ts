@@ -581,14 +581,10 @@ export class DayComponent implements OnInit, OnDestroy {
       const address = item.address?.toLowerCase().includes(this.searchText);
       const dateText = item.date?.toLowerCase().includes(this.searchText);
       const mobileNumber = item.mobileNumber?.toLowerCase().includes(this.searchText);
-
       const month = item.specialOccasionDate ? new Date(item.specialOccasionDate).getMonth() + 1 : null;
-
       const matchesMonth = this.selectedMonths.length === 0 || (month !== null && this.selectedMonthsIds.includes(month));
-
       const matchesOccasionType = this.selectedOccasionType.length === 0 || this.selectedOccasionType.includes(item.dayType);
-
-      const matchesRelationType = this.selectedRelationType.length === 0 || this.selectedRelationType.includes(item.relationShipName);
+      const matchesRelationType = this.selectedRelationType.length === 0 || this.selectedRelationType.includes(item.relationName);
       const matchesDateFilter = DateUtils.checkDateFilter(item.specialOccasionDate, this.isToday, this.isYesterday, this.isTomorrow);
 
       return (

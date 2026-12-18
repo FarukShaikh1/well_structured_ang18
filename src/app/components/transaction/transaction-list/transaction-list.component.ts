@@ -73,7 +73,14 @@ export class TransactionListComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (this.initialized && changes['filter'] && !changes['filter'].firstChange) {
-      this.applyFilters();
+      if (
+        changes['filter'].currentValue.fromDate !== changes['filter'].previousValue.fromDate ||
+        changes['filter'].currentValue.toDate !== changes['filter'].previousValue.toDate
+      ) {
+        this.loadGrid();
+      } else {
+        this.applyFilters();
+      }
     }
   }
 
@@ -117,6 +124,28 @@ export class TransactionListComponent implements OnInit, OnChanges {
       });
     }
     return menu;
+  }
+
+  createRequest(changes: SimpleChanges) {
+    if (changes != null) {
+      const request: TransactionFilterRequest = {
+        fromDate: changes['filter'].currentValue.fromDate,
+        toDate: changes['filter'].currentValue.toDate,
+        minAmount: this.filter.minAmount ?? 0,
+        maxAmount: this.filter.maxAmount ?? 0,
+        sourceOrReason: this.filter.sourceOrReason ?? '',
+      };
+      return request;
+    } else {
+      const request: TransactionFilterRequest = {
+        fromDate: this.filter.fromDate,
+        toDate: this.filter.toDate,
+        minAmount: this.filter.minAmount ?? 0,
+        maxAmount: this.filter.maxAmount ?? 0,
+        sourceOrReason: this.filter.sourceOrReason ?? '',
+      };
+      return request;
+    }
   }
 
   loadGrid(): void {
@@ -163,6 +192,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
   }
 
   applyFilters(): void {
+    debugger;
     const search = this.filter?.sourceOrReason?.toLowerCase() ?? '';
     const min = Number(this.filter?.minAmount) || 0;
     const max = Number(this.filter?.maxAmount) || 0;

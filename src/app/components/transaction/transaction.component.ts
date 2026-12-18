@@ -219,17 +219,7 @@ export class TransactionComponent implements OnInit, OnDestroy {
    * Refresh current tab.
    */
   refreshData(): void {
-    this.cacheService.clear(NavigationURLs.TRANSACTION_LIST);
-
-    this.cacheService.clear(NavigationURLs.TRANSACTION_SUMMARY_LIST);
-
-    this.cacheService.clear(NavigationURLs.TRANSACTION_BALANCE_LIST);
-
-    this.cacheService.clear(NavigationURLs.TRANSACTION_REPORT);
-
-    this.cacheService.clear(NavigationURLs.CATEGORY_WISE_TRANSACTION_REPORT);
-
-    this.cacheService.clear(NavigationURLs.EMERGENCY_RETURN_REPORT);
+    this.clearGridCache();
 
     this.clearFilters();
 
@@ -269,6 +259,8 @@ export class TransactionComponent implements OnInit, OnDestroy {
     this.cacheService.clear(NavigationURLs.TRANSACTION_REPORT);
 
     this.cacheService.clear(NavigationURLs.CATEGORY_WISE_TRANSACTION_REPORT);
+
+    this.cacheService.clear(NavigationURLs.EMERGENCY_RETURN_REPORT);
   }
 
   /**
