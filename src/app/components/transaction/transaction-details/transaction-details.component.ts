@@ -55,6 +55,7 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
     purpose: '',
     transactionCategoryId: '',
     description: '',
+    isAllCleared: false,
     accountSplits: [],
   };
   loggedInUserId: string = '';
@@ -78,6 +79,7 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
       sourceOrReason: ['', Validators.required],
       description: [''],
       purpose: [''],
+      isAllCleared: false,
       transactionCategory: [''], // display name
       transactionCategoryId: [''], // store ID
     });
@@ -363,6 +365,7 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
       transactionCategoryId: res.subCategoryId,
       transactionCategory: this.getCategoryNameById(res.subCategoryId),
       description: res.description,
+      isAllCleared: res.isAllCleared,
     });
     res.accountSplits?.forEach((split: any) => {
       const amountControl = this.transactionDetailsForm.get(split.accountId);
@@ -404,7 +407,6 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
       this.showError('Please enter valid amount for at least one account.');
       return;
     }
-
     const request: TransactionRequest = {
       transactionGroupId: this.transactionDetailsForm.value.transactionGroupId || null,
       transactionDate: DateUtils.IstDate(this.transactionDetailsForm.value.transactionDate),
@@ -412,6 +414,7 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
       purpose: this.transactionDetailsForm.value.purpose,
       transactionCategoryId: this.transactionDetailsForm.value.transactionCategoryId,
       description: this.transactionDetailsForm.value.description,
+      isAllCleared: this.transactionDetailsForm.value.isAllCleared,
       accountSplits: splits,
     };
 

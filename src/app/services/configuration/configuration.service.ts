@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { API_URL } from '../../../utils/api-url';
-import { ConfigurationRequest } from '../../interfaces/configuration-request';
 import { LocalStorageConstants } from '../../../utils/application-constants';
+import { ConfigurationRequest } from '../../interfaces/configuration-request';
 
 @Injectable({ providedIn: 'root' })
 export class ConfigurationService {
@@ -23,7 +23,7 @@ export class ConfigurationService {
 
   getConfigDetailsById(id: string = '', config: string = '') {
     const params = new HttpParams().set('id', id).set('config', config);
-    return this.http.get(API_URL.GET_CONFIG_DETAIL + config + '/' + id);
+    return this.http.get(API_URL.GET_CONFIG_DETAIL + id + '?config=' + config);
   }
 
   addConfiguration(request: ConfigurationRequest, config: string) {

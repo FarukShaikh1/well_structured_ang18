@@ -72,7 +72,11 @@ body.rto-home-page {
   background-color: var(--theme-bg);
   background-image: none;
 }
-
+@media (max-width: 400px) {
+  .col-xs {
+    width: 100% !important;
+  }
+}
 .modal-content,
 .table-container {
   background-color: var(--theme-bg) !important;
@@ -764,7 +768,8 @@ ngb-typeahead-window.dropdown-menu {
 .tabulator-row .tabulator-cell.tabulator-editing {
   padding: 0.78571em;
 }
-.form-check {
+
+.dropdown-menu .form-check {
   background-color: var(--theme-secondary-bg);
   margin-bottom: 0;
 }

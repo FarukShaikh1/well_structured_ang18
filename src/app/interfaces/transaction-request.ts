@@ -7,5 +7,6 @@ export interface TransactionRequest {
   purpose: string;
   transactionCategoryId: string;
   description: string;
+  isAllCleared: boolean;
   accountSplits: TransactionAccountSplit[];
 }

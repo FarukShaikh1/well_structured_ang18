@@ -58,7 +58,7 @@ export const API_URL = {
 
   GET_CONFIG_LIST: `${serverUrl}${apiPrefix}/settings/config/active`,
   GET_ACTIVE_CONFIG_LIST: `${serverUrl}${apiPrefix}/settings/config/active`,
-  GET_CONFIG_DETAIL: `${serverUrl}${apiPrefix}/settings/config`,
+  GET_CONFIG_DETAIL: `${serverUrl}${apiPrefix}/settings/config/`,
   GET_CONFIG_ADD: `${serverUrl}${apiPrefix}/settings/AddConfig`,
   GET_CONFIG_UPDATE: `${serverUrl}${apiPrefix}/settings/UpdateConfig`,
   GET_CONFIG_DELETE: `${serverUrl}${apiPrefix}/settings/DeleteConfig`,

@@ -74,7 +74,7 @@
             </div>
             <div class="row">
               @for (account of accountList; track $index) {
-                <div class="col-6 mt-4">
+                <div class="col-6 col-xs mt-4">
                   <div class="d-flex justify-content-between align-items-center">
                     <label>{{ account.configurationName }}</label> &nbsp;
 
@@ -113,7 +113,7 @@
                   </div>
                 </div>
               }
-              <div class="col-6 mt-4">
+              <div class="col-6 col-xs mt-4">
                 <label>Purpose (Optional) </label>
                 <input
                   type="text"
@@ -134,7 +134,7 @@
                   </ul>
                 }
               </div>
-              <div class="col-6 mt-4">
+              <div class="col-6 col-xs mt-4">
                 <label>Category </label>
                 <input
                   type="text"
@@ -156,7 +156,20 @@
                   </ul>
                 }
               </div>
-
+              @if (
+                transactionDetailsForm.get('transactionCategory')?.value?.includes('Repayments / Borrowing') ||
+                transactionDetailsForm.get('purpose')?.value?.toLowerCase().includes('return')
+              ) {
+                <div class="col-6 col-xs mt-4">
+                  <label> </label>
+                  <div class="form-check d-flex">
+                    <input type="checkbox" formControlName="isAllCleared" class="form-check-input transaction-checkbox" id="isAllCleared" />
+                    <label class="form-check-label" for="isAllCleared">
+                      Tick the checkbox if all cleared with {{ transactionDetailsForm.get('sourceOrReason')?.value }}
+                    </label>
+                  </div>
+                </div>
+              }
               <div [ngClass]="accountList.length % 2 == 1 ? 'col-12' : 'col-6'" class="mt-4">
                 <label>Description</label>
                 <textarea
