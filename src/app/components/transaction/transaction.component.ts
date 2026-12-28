@@ -312,7 +312,6 @@ export class TransactionComponent implements OnInit, OnDestroy {
     this.transactionService.deleteTransaction(this.transactionGroupId).subscribe({
       next: () => {
         this.loaderService.hideLoader();
-
         this.refreshData();
       },
 

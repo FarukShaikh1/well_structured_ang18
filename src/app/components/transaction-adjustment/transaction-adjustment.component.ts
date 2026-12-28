@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 import flatpickr from 'flatpickr';
 import { of } from 'rxjs';
-import { ApplicationConstants, ApplicationModules, DdlConfig } from '../../../utils/application-constants';
+import { ApplicationModules, DdlConfig } from '../../../utils/application-constants';
 import { TransactionAdjustmentRequest } from '../../interfaces/transaction-adjustment-request';
 import { GlobalService } from '../../services/global/global.service';
 import { LoaderService } from '../../services/loader/loader.service';
@@ -32,7 +32,7 @@ interface Account {
 export class TransactionAdjustmentComponent implements OnInit {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;
   @ViewChild('adjustmentPopup') adjustmentPopup!: ElementRef<HTMLDivElement>;
-  @ViewChild('btnCloseDetailsPopup') btnCloseTransactionPopup!: ElementRef;
+  @ViewChild('btnCloseAdjustmentPopup') btnCloseTransactionPopup!: ElementRef;
 
   transactionAdjustmentForm: FormGroup;
 
@@ -55,20 +55,20 @@ export class TransactionAdjustmentComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.transactionAdjustmentForm.controls['transactionDate'].patchValue(
-      this.datepipe.transform(new Date(), ApplicationConstants.GLOBAL_NUMERIC_DATE_FORMAT),
-    );
-
     this.loadAccountList();
   }
 
-  ngAfterViewInit() {
-    flatpickr('#transactionDate', {
-      dateFormat: 'd/m/Y',
-      defaultDate: new Date(),
-    });
+  ngAfterViewInit(): void {
+    for (const account of this.accountList) {
+      flatpickr('#acc_' + account.id.replace('-', ''), {
+        altInput: true,
+        altFormat: 'd/m/Y',
+        dateFormat: 'Y-m-d',
+        defaultDate: new Date(),
+        allowInput: true,
+      });
+    }
   }
-
   // Load active accounts
   loadAccountList(): void {
     const accounts = this.globalService.getConfigList(DdlConfig.ACCOUNTS) || [];

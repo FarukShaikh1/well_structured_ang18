@@ -119,7 +119,7 @@ export class TransactionListComponent implements OnInit, OnChanges {
       menu.push({
         label: ApplicationConstantHtml.DELETE_LABLE,
         action: () => {
-          this.deleteTransaction(rowData['id']);
+          this.deleteTransaction(rowData['transactionGroupId']);
         },
       });
     }

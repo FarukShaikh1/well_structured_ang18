@@ -1,10 +1,10 @@
-<div #adjustmentPopup class="modal fade" id="adjustmentPopup" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal fade modal-md" id="adjustmentPopup" data-bs-backdrop="static" data-bs-keyboard="false">
+  <!-- <div #adjustmentPopup class="modal fade" id="adjustmentPopup" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"> -->
   <div class="modal-dialog modal-xl modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Transaction Adjustment</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        <button #btnCloseDetailsPopup class="btn-close" (click)="closePopup()" data-bs-dismiss="modal"></button>
+        <h4 class="modal-title">Transaction Adjustment</h4>
+        <button #btnCloseAdjustmentPopup class="btn-close" (click)="closePopup()" data-bs-dismiss="modal"></button>
       </div>
 
       <form [formGroup]="transactionAdjustmentForm" (ngSubmit)="submitTransactionAdjustment()">
@@ -21,15 +21,11 @@
                 <label class="form-label">Choose a date</label>
                 <input
                   class="form-control form-control-lg text-dark bg-transparent"
-                  type="date"
+                  type="text"
                   placeholder="DD/MM/YYYY"
-                  appearance="outline"
                   formControlName="transactionDate"
+                  [id]="'acc_' + account.id.replace('-', '')"
                   (change)="dateChange(account)"
-                  [ngClass]="{
-                    'error-border':
-                      transactionAdjustmentForm.get('transactionDate')?.touched && transactionAdjustmentForm.get('transactionDate')?.invalid,
-                  }"
                 />
               </div>
 
@@ -72,3 +68,4 @@
     </div>
   </div>
 </div>
+<app-toaster></app-toaster>
