@@ -1,9 +1,10 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { Component, ElementRef, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
+import flatpickr from 'flatpickr';
 import { of } from 'rxjs';
-import { ApplicationModules, DdlConfig } from '../../../utils/application-constants';
+import { ApplicationConstants, ApplicationModules, DdlConfig } from '../../../utils/application-constants';
 import { TransactionAdjustmentRequest } from '../../interfaces/transaction-adjustment-request';
 import { GlobalService } from '../../services/global/global.service';
 import { LoaderService } from '../../services/loader/loader.service';
@@ -25,6 +26,7 @@ interface Account {
   standalone: true,
   templateUrl: './transaction-adjustment.component.html',
   imports: [ReactiveFormsModule, ToasterComponent, CommonModule],
+  providers: [DatePipe],
   styleUrls: ['./transaction-adjustment.component.scss'],
 })
 export class TransactionAdjustmentComponent implements OnInit {
@@ -47,12 +49,24 @@ export class TransactionAdjustmentComponent implements OnInit {
     public globalService: GlobalService,
     private loaderService: LoaderService,
     private renderer: Renderer2,
+    private datepipe: DatePipe,
   ) {
     this.transactionAdjustmentForm = this.fb.group({});
   }
 
   ngOnInit(): void {
+    this.transactionAdjustmentForm.controls['transactionDate'].patchValue(
+      this.datepipe.transform(new Date(), ApplicationConstants.GLOBAL_NUMERIC_DATE_FORMAT),
+    );
+
     this.loadAccountList();
+  }
+
+  ngAfterViewInit() {
+    flatpickr('#transactionDate', {
+      dateFormat: 'd/m/Y',
+      defaultDate: new Date(),
+    });
   }
 
   // Load active accounts

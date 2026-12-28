@@ -230,7 +230,6 @@ export class DocumentsComponent implements OnInit, OnDestroy {
   // ---------------------------------------
 
   async openPreview(doc: any): Promise<void> {
-    debugger;
     if (!doc?.id) return;
 
     this.selectedDocument = doc;

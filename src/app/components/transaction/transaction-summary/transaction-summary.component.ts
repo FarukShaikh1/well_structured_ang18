@@ -74,7 +74,6 @@ export class TransactionSummaryComponent implements OnInit, OnChanges {
 
     this.loadGrid();
     this.globalService.reloadGrid$.subscribe((listName: string) => {
-      debugger;
       if (listName === ApplicationModules.TRANSACTIONS) {
         this.loadGrid();
       }

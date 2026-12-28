@@ -192,7 +192,6 @@ export class TransactionListComponent implements OnInit, OnChanges {
   }
 
   applyFilters(): void {
-    debugger;
     const search = this.filter?.sourceOrReason?.toLowerCase() ?? '';
     const min = Number(this.filter?.minAmount) || 0;
     const max = Number(this.filter?.maxAmount) || 0;

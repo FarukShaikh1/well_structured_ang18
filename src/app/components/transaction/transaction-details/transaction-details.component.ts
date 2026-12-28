@@ -327,8 +327,8 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
           this.loaderService.hideLoader();
         }),
         catchError((error) => {
-          this.showError(error?.message || 'Error fetching transaction details.');
           this.loaderService.hideLoader();
+          this.showError(error?.message || 'Error fetching transaction details.');
           this.closePopup();
           return of(null);
         }),
@@ -375,7 +375,11 @@ export class TransactionDetailsComponent implements OnInit, OnDestroy {
   }
 
   getCategoryNameById(id: any): string {
-    return this.transactionCategoryList?.find((x: any) => x.id === id)?.configurationName || '';
+    try {
+      return this.transactionCategoryList?.find((x: any) => x.id === id)?.configurationName || '';
+    } catch {
+      return '';
+    }
   }
   submitTransactionDetails() {
     this.loaderService.showLoader();
