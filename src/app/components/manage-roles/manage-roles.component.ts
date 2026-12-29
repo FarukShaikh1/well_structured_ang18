@@ -14,7 +14,6 @@ interface TreeNode {
   selector: 'app-manage-roles',
   standalone: true,
   templateUrl: './manage-roles.component.html',
-  styleUrls: ['./manage-roles.component.scss'],
 })
 export class ManageRolesComponent {
   displayedRoleColumns: string[] = ['roleId', 'roleName', 'description', 'delete'];

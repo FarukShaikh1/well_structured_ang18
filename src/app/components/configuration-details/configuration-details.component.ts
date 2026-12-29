@@ -14,7 +14,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, forms.ReactiveFormsModule, ToasterComponent],
   templateUrl: './configuration-details.component.html',
-  styleUrl: './configuration-details.component.css',
 })
 export class ConfigurationDetailsComponent {
   @ViewChild('btnCloseConfigPopup') btnCloseConfigPopup!: ElementRef;

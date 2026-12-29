@@ -34,7 +34,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   selector: 'app-currency-coin',
   standalone: true,
   templateUrl: './currency-coin.component.html',
-  styleUrls: ['./currency-coin.component.scss'],
   imports: [
     CommonModule,
     TabulatorGridComponent,

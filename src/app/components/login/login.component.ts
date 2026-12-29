@@ -14,7 +14,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [ReactiveFormsModule, ToasterComponent],
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnDestroy {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

@@ -8,7 +8,6 @@ import { ToastService } from './../../../services/toast/toast-service';
   selector: 'app-toasts',
   standalone: true,
   imports: [NgbToastModule, NgTemplateOutlet, CommonModule],
-  styleUrl: './toasts-container.component.css',
   templateUrl: './toasts-container.component.html',
   encapsulation: ViewEncapsulation.None,
   host: { class: 'toast-container position-fixed top-0 end-0 p-3', style: 'z-index: 1200' },

@@ -16,7 +16,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, HeaderComponent, RouterModule, ToasterComponent],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css'],
 })
 export class HomeComponent implements OnInit, AfterViewInit {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

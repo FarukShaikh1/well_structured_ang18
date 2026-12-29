@@ -7,7 +7,6 @@ import { GridLoaderComponent } from '../grid-loader/grid-loader.component';
 @Component({
   selector: 'app-tabulator-grid',
   templateUrl: './tabulator-grid.component.html',
-  styleUrls: ['./tabulator-grid.component.css'],
   imports: [ReactiveFormsModule, CommonModule, GridLoaderComponent],
   standalone: true,
 })

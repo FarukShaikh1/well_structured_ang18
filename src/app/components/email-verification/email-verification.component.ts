@@ -13,7 +13,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   templateUrl: './email-verification.component.html',
   standalone: true,
   imports: [CommonModule, FormsModule, ToasterComponent],
-  styleUrls: ['./email-verification.component.css'],
 })
 export class EmailVerificationComponent implements OnInit {
   @ViewChild(ToasterComponent)

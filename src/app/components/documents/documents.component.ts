@@ -21,7 +21,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, FormsModule, SafeUrlPipe, TruncatePipe, DocumentsUploadComponent, ToasterComponent],
   templateUrl: './documents.component.html',
-  styleUrl: './documents.component.css',
 })
 export class DocumentsComponent implements OnInit, OnDestroy {
   @ViewChild(ToasterComponent)

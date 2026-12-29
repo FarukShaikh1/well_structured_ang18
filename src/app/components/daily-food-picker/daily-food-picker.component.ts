@@ -17,7 +17,6 @@ interface DailyMeal {
   templateUrl: './daily-food-picker.component.html',
   standalone: true,
   imports: [CommonModule],
-  styleUrls: ['./daily-food-picker.component.css'],
 })
 export class DailyFoodPickerComponent {
   breakfastItems: FoodItem[] = [

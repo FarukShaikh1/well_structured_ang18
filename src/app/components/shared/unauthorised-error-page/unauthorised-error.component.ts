@@ -7,7 +7,6 @@ import { LogoutService } from '../../../services/logout/logout.service';
   standalone: true,
   imports: [],
   templateUrl: './unauthorised-error.component.html',
-  styleUrl: './unauthorised-error.component.css',
 })
 export class UnauthorisedErrorComponent implements OnInit {
   constructor(

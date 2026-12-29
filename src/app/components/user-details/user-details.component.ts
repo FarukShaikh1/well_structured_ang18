@@ -14,7 +14,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, forms.ReactiveFormsModule, ToasterComponent],
   templateUrl: './user-details.component.html',
-  styleUrl: './user-details.component.css',
 })
 export class UserDetailsComponent {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

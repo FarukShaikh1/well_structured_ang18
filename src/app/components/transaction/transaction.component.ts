@@ -43,7 +43,6 @@ import { TransactionFilter } from './../../interfaces/transaction-filter.model';
     BudgetComponent,
   ],
   templateUrl: './transaction.component.html',
-  styleUrls: ['./transaction.component.scss'],
 })
 export class TransactionComponent implements OnInit, OnDestroy {
   @ViewChild('searchInput')

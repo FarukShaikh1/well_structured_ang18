@@ -39,7 +39,6 @@ import { UserRegistrationApprovalComponent } from '../user-registration-approval
     SettingsComponent,
   ],
   templateUrl: './user-list.component.html',
-  styleUrl: './user-list.component.css',
 })
 export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

@@ -21,7 +21,6 @@ import { TransactionFilter } from './../../../interfaces/transaction-filter.mode
   standalone: true,
   imports: [TabulatorGridComponent],
   templateUrl: './transaction-summary.component.html',
-  styleUrls: ['./transaction-summary.component.scss'],
 })
 export class TransactionSummaryComponent implements OnInit, OnChanges {
   @Input()

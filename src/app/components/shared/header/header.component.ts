@@ -21,7 +21,6 @@ import { ConfirmBoxComponent } from '../confirm-box/confirm-box.component';
   selector: 'app-header',
   templateUrl: './header.component.html',
   imports: [CommonModule, ConfirmBoxComponent],
-  styleUrls: ['./header.component.css'],
   standalone: true,
 })
 export class HeaderComponent implements OnInit, OnDestroy {

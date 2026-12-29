@@ -16,7 +16,6 @@ import { TabulatorGridComponent } from '../../shared/tabulator-grid/tabulator-gr
   standalone: true,
   imports: [TabulatorGridComponent],
   templateUrl: './emergency-return-report.component.html',
-  styleUrls: ['./emergency-return-report.component.scss'],
 })
 export class EmergencyReturnReportComponent implements OnInit {
   tableData: any[] = [];

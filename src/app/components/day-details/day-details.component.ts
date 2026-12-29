@@ -6,14 +6,7 @@ import flatpickr from 'flatpickr';
 import { of, Subscription } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { API_URL } from '../../../utils/api-url';
-import {
-  ActionConstant,
-  ApplicationConstants,
-  ApplicationModules,
-  DdlConfig,
-  LocalStorageConstants,
-  NavigationURLs,
-} from '../../../utils/application-constants';
+import { ActionConstant, ApplicationConstants, ApplicationModules, DdlConfig, NavigationURLs } from '../../../utils/application-constants';
 import { DateUtils } from '../../../utils/date-utils';
 import { SpecialOccasionRequest } from '../../interfaces/special-occasion-request';
 import { AssetService } from '../../services/asset/asset.service';
@@ -28,7 +21,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   templateUrl: './day-details.component.html',
   imports: [ReactiveFormsModule, ToasterComponent, CommonModule],
-  styleUrls: ['./day-details.component.scss'],
   providers: [DatePipe],
 })
 export class DayDetailsComponent implements OnInit, OnDestroy {

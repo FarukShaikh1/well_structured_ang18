@@ -16,8 +16,6 @@ import { RoutineComponent } from '../routine/routine.component';
   imports: [CommonModule, RoutineComponent, BudgetComponent, CredentialsComponent, FoodMenuComponent],
 
   templateUrl: './personal-plans.component.html',
-
-  styleUrl: './personal-plans.component.css',
 })
 export class SelfDataComponent implements OnInit {
   foodMenuModulePermissions: any;

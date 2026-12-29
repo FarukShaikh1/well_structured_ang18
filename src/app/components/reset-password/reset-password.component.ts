@@ -17,7 +17,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, ToasterComponent, LoaderComponent],
   templateUrl: './reset-password.component.html',
-  styleUrls: ['./reset-password.component.css'],
 })
 export class ResetPasswordComponent implements OnInit, AfterViewInit {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

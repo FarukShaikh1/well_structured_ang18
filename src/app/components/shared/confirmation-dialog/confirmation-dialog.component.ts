@@ -5,7 +5,6 @@ import { Component, ElementRef, EventEmitter, Output } from '@angular/core';
   standalone: true,
   imports: [],
   templateUrl: './confirmation-dialog.component.html',
-  styleUrl: './confirmation-dialog.component.css',
 })
 export class ConfirmationDialogComponent {
   title: string = 'Confirmation';

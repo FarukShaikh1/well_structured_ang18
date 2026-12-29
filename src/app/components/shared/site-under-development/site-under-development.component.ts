@@ -9,7 +9,6 @@ import { LogoutService } from '../../../services/logout/logout.service';
   standalone: true,
   imports: [],
   templateUrl: './site-under-development.component.html',
-  styleUrl: './site-under-development.component.css',
 })
 export class SiteUnderDevelopmentComponent {
   constructor(

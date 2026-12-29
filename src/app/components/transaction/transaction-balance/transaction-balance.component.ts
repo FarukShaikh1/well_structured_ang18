@@ -20,7 +20,6 @@ import { TransactionFilter } from './../../../interfaces/transaction-filter.mode
   standalone: true,
   imports: [TabulatorGridComponent],
   templateUrl: './transaction-balance.component.html',
-  styleUrls: ['./transaction-balance.component.scss'],
 })
 export class TransactionBalanceComponent implements OnInit, OnChanges {
   @Input()

@@ -15,7 +15,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, FormsModule, ToasterComponent, LoaderComponent],
   templateUrl: './user-permission.component.html',
-  styleUrls: ['./user-permission.component.css'],
 })
 export class UserPermissionComponent implements OnInit {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

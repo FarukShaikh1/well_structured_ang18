@@ -10,7 +10,6 @@ import { DocumentService } from '../../services/document/document.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './documents-upload.component.html',
-  styleUrl: './documents-upload.component.css',
 })
 export class DocumentsUploadComponent {
   @ViewChild('fileInput')

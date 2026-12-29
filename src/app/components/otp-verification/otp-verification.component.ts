@@ -19,7 +19,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, ToasterComponent],
   templateUrl: './otp-verification.component.html',
-  styleUrl: './otp-verification.component.css',
 })
 export class OTPVerificationComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

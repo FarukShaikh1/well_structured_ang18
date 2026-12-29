@@ -6,7 +6,6 @@ import { API_URL } from '../../../utils/api-url';
   selector: 'app-news-article',
   standalone: true,
   templateUrl: './news-article.component.html',
-  styleUrls: ['./news-article.component.scss'],
   imports: [],
 })
 export class NewsArticleComponent {

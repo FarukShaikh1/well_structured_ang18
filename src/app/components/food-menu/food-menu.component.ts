@@ -17,7 +17,6 @@ import { PrintService } from '../../services/print/print.service';
   templateUrl: './food-menu.component.html',
   standalone: true,
   imports: [CommonModule, FormsModule, ToasterComponent],
-  styleUrls: ['./food-menu.component.css'],
 })
 export class FoodMenuComponent implements OnInit {
   @ViewChild(ToasterComponent)

@@ -8,7 +8,6 @@ import { ToasterComponent } from './components/shared/toaster/toaster.component'
   imports: [RouterOutlet, LoaderComponent, ToasterComponent],
   standalone: true,
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
 })
 export class AppComponent {
   title = 'MyCollection';

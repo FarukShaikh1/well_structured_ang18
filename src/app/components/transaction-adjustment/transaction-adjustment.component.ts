@@ -27,7 +27,6 @@ interface Account {
   templateUrl: './transaction-adjustment.component.html',
   imports: [ReactiveFormsModule, ToasterComponent, CommonModule],
   providers: [DatePipe],
-  styleUrls: ['./transaction-adjustment.component.scss'],
 })
 export class TransactionAdjustmentComponent implements OnInit {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

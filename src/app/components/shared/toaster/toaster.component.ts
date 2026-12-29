@@ -1,15 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, TemplateRef, ViewChild } from '@angular/core';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { ToastService } from '../../../services/toast/toast-service';
 import { ToasterConfigs } from '../../../../utils/application-constants';
+import { ToastService } from '../../../services/toast/toast-service';
 import { ToastsContainerComponent } from './../toasts-container/toasts-container.component';
 
 @Component({
   selector: 'app-toaster',
   templateUrl: './toaster.component.html',
   imports: [NgbTooltipModule, ToastsContainerComponent, CommonModule],
-  styleUrls: ['./toaster.component.css'],
   standalone: true,
 })
 export class ToasterComponent {

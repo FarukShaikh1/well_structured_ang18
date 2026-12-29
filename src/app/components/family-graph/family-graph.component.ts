@@ -35,7 +35,6 @@ interface VisEdge {
   standalone: true,
   imports: [CommonModule, FormsModule, ToasterComponent],
   templateUrl: './family-graph.component.html',
-  styleUrls: ['./family-graph.component.scss'],
 })
 export class FamilyGraphComponent implements AfterViewInit, OnDestroy {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

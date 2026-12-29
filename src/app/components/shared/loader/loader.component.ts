@@ -6,7 +6,6 @@ import { LoaderService, LoaderState } from '../../../services/loader/loader.serv
 @Component({
   selector: 'app-loader',
   templateUrl: 'loader.component.html',
-  styleUrls: ['loader.component.css'],
   standalone: true,
   imports: [CommonModule],
 })

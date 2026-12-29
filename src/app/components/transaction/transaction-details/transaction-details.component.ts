@@ -19,7 +19,6 @@ import { ToasterComponent } from '../../shared/toaster/toaster.component';
   imports: [ReactiveFormsModule, ToasterComponent, CommonModule],
   providers: [DatePipe],
   templateUrl: './transaction-details.component.html',
-  styleUrls: ['./transaction-details.component.scss'],
 })
 export class TransactionDetailsComponent implements OnInit, OnDestroy {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

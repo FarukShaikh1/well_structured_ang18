@@ -10,7 +10,6 @@ import { TransactionReportResponse } from '../../../interfaces/transaction-repor
   standalone: true,
   imports: [CommonModule, NgChartsModule],
   templateUrl: './transaction-report-chart.component.html',
-  styleUrls: ['./transaction-report-chart.component.scss'],
 })
 export class TransactionReportChartComponent implements OnInit, OnChanges {
   @Input() reportData: TransactionReportResponse[] = [];

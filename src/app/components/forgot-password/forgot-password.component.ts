@@ -18,7 +18,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, forms.ReactiveFormsModule, ToasterComponent, LoaderComponent, SiteUnderDevelopmentComponent, NgbCarouselModule],
   templateUrl: './forgot-password.component.html',
-  styleUrl: './forgot-password.component.css',
 })
 export class ForgotPasswordComponent implements OnInit {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

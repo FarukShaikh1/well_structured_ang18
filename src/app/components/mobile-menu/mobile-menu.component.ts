@@ -13,7 +13,6 @@ import { LocalStorageService } from '../../services/local-storage/local-storage.
   standalone: true,
   imports: [CommonModule],
   templateUrl: './mobile-menu.component.html',
-  styleUrls: ['./mobile-menu.component.css'],
 })
 export class MobileMenuComponent implements OnInit {
   moduleList: ModuleResponse[] = [];

@@ -19,7 +19,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [ReactiveFormsModule, ToasterComponent, CommonModule],
   templateUrl: './currency-coin-details.component.html',
-  styleUrls: ['./currency-coin-details.component.scss'],
 })
 export class CurrencyCoinDetailsComponent implements OnDestroy {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

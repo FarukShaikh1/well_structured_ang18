@@ -12,7 +12,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, FormsModule, ToasterComponent],
   templateUrl: './sign-up.component.html',
-  styleUrls: ['./sign-up.component.css'],
 })
 export class SignupComponent {
   @ViewChild(ToasterComponent)

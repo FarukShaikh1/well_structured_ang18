@@ -23,7 +23,6 @@ import { TransactionFilter } from './../../../interfaces/transaction-filter.mode
   standalone: true,
   imports: [TabulatorGridComponent, TransactionPieChartComponent, TransactionReportChartComponent],
   templateUrl: './category-wise-report.component.html',
-  styleUrls: ['./category-wise-report.component.scss'],
 })
 export class CategoryWiseReportComponent implements OnInit, OnChanges {
   @Input()

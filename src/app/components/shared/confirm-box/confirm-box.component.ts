@@ -4,7 +4,6 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Output } from '@ang
   selector: 'app-confirm-box',
   standalone: true,
   templateUrl: './confirm-box.component.html',
-  styleUrls: ['./confirm-box.component.css'],
 })
 export class ConfirmBoxComponent implements AfterViewInit {
   @Output() confirmResult = new EventEmitter<boolean>();

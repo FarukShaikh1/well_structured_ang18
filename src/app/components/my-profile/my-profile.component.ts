@@ -6,7 +6,6 @@ import { Component } from '@angular/core';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './my-profile.component.html',
-  styleUrl: './my-profile.component.css',
 })
 export class MyProfileComponent {
   currentDate = new Date();

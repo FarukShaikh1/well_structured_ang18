@@ -19,7 +19,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [ReactiveFormsModule, LoaderComponent, ToasterComponent],
   templateUrl: './change-password.component.html',
-  styleUrl: './change-password.component.css',
 })
 export class ChangePasswordComponent implements OnInit {
   @ViewChild(ToasterComponent)

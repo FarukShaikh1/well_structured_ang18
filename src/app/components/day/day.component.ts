@@ -34,7 +34,6 @@ export interface Task {
   selector: 'app-day',
   standalone: true,
   templateUrl: './day.component.html',
-  styleUrls: ['./day.component.scss'],
   imports: [TabulatorGridComponent, FormsModule, CommonModule, DayDetailsComponent, ConfirmationDialogComponent, ToasterComponent],
   providers: [DatePipe],
 })

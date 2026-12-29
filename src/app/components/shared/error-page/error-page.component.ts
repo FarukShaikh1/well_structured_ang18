@@ -6,7 +6,6 @@ import { LogoutService } from '../../../services/logout/logout.service';
   standalone: true,
   imports: [],
   templateUrl: './error-page.component.html',
-  styleUrl: './error-page.component.css',
 })
 export class ErrorPageComponent {
   constructor(private logoutService: LogoutService) {}
