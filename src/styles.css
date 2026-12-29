@@ -72,6 +72,98 @@ body.rto-home-page {
   background-color: var(--theme-bg);
   background-image: none;
 }
+.family-graph-page {
+  min-height: calc(100vh - 60px);
+}
+
+/* ── Typeahead shared wrapper ────────────────────────────────────────────────── */
+.typeahead-wrap {
+  position: relative;
+}
+
+.typeahead-dropdown {
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 1050;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+
+  .list-group-item {
+    cursor: pointer;
+    font-size: 0.875rem;
+    border-left: none;
+    border-right: none;
+
+    &:first-child {
+      border-top: none;
+      border-radius: 0.375rem 0.375rem 0 0;
+    }
+    &:last-child {
+      border-bottom: none;
+      border-radius: 0 0 0.375rem 0.375rem;
+    }
+
+    &:hover,
+    &:focus {
+      background-color: #e9ecef;
+    }
+  }
+}
+
+/* ── Graph container ─────────────────────────────────────────────────────────── */
+.graph-wrapper {
+  position: relative;
+  height: calc(100vh - 200px);
+  min-height: 400px;
+  background: #f8f9fa;
+  overflow: hidden;
+}
+
+.graph-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.graph-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(248, 249, 250, 0.85);
+}
+
+/* ── Legend dots ─────────────────────────────────────────────────────────────── */
+.legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid;
+  margin-right: 3px;
+  vertical-align: middle;
+
+  &.root {
+    background: #0d6efd;
+    border-color: #0a58ca;
+  }
+  &.male {
+    background: #cfe2ff;
+    border-color: #6ea8fe;
+  }
+  &.female {
+    background: #f8d7da;
+    border-color: #f1aeb5;
+  }
+  &.unknown {
+    background: #e2e3e5;
+    border-color: #adb5bd;
+  }
+}
+
 @media (max-width: 400px) {
   .col-xs {
     width: 100% !important;
@@ -611,6 +703,68 @@ canvas {
 
 .legend-color.transaction {
   background-color: #f44336;
+}
+.transaction-checkbox {
+  margin-top: 10px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  border: 2px solid #2563eb;
+}
+
+.list-group-item {
+  z-index: 1;
+}
+.floating-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+  line-height: 48px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.3;
+  transition:
+    opacity 0.3s ease,
+    transform 0.2s ease;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.floating-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.floating-btn:active {
+  transform: scale(0.95);
+}
+
+.floating-close-btn {
+  position: fixed;
+  bottom: 58px; /* Above the main button */
+  right: 8px;
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font-size: 8px;
+  cursor: pointer;
+  opacity: 0.1;
+  transition:
+    opacity 0.3s ease,
+    transform 0.2s ease;
+}
+.floating-close-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
 }
 .category-toggle {
   display: inline-flex;
@@ -1414,6 +1568,92 @@ select option {
 .coin-image {
   height: auto;
   overflow: hidden;
+}
+.fullscreen-modal-bg {
+  background: rgba(0, 0, 0, 0.92) !important;
+  position: relative;
+}
+
+.fullscreen-img {
+  max-width: 100%;
+  max-height: 100vh;
+  transition: transform 0.3s ease;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  z-index: 20;
+  font-size: 32px;
+  color: #fff;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 50%;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.left-arrow {
+  left: 20px;
+}
+.right-arrow {
+  right: 20px;
+}
+
+.zoom-controls {
+  position: absolute;
+  top: 70px;
+  right: 20px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+
+.zoom-controls button {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: white;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  font-size: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.thumbnail-strip {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.thumbnail-strip img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 6px;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.thumbnail-strip img.active-thumb {
+  opacity: 1;
+  border: 2px solid orange;
 }
 
 .note-image img,
