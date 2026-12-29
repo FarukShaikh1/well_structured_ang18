@@ -16,7 +16,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   standalone: true,
   imports: [CommonModule, FormsModule, ToasterComponent, TruncatePipe],
   templateUrl: './credentials.component.html',
-  styleUrls: ['../budget/budget.component.css'],
 })
 export class CredentialsComponent {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

@@ -15,7 +15,6 @@ import { ToasterComponent } from '../shared/toaster/toaster.component';
   templateUrl: './budget.component.html',
   standalone: true,
   imports: [CommonModule, FormsModule, ToasterComponent],
-  styleUrls: ['./budget.component.css'],
 })
 export class BudgetComponent implements OnInit {
   @ViewChild(ToasterComponent) toaster!: ToasterComponent;

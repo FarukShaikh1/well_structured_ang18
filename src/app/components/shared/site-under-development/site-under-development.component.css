@@ -13,7 +13,7 @@
   opacity: 0.95;
 }
 
-.overlay-content {
+.under-development-overlay-content {
   max-width: 500px;
   text-align: center;
   padding: 2rem;
@@ -23,12 +23,12 @@
   backdrop-filter: blur(6px);
 }
 
-.overlay-content h2 {
+.under-development-overlay-content h2 {
   font-size: 1.8rem;
   margin-bottom: 1rem;
 }
 
-.overlay-content p {
+.under-development-overlay-content p {
   font-size: 1rem;
   color: #ddd;
 }
