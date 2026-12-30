@@ -2514,7 +2514,6 @@ textarea {
    Mobile menu header
    --------------------------------------------------------- */
 .mobile-menu-header {
-  position: sticky;
   top: 0;
   z-index: 10;
 
