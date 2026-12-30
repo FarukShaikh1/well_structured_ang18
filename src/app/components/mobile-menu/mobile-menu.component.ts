@@ -32,6 +32,7 @@ export class MobileMenuComponent implements OnInit {
 
   getModuleList(): void {
     this.moduleList = this.localStorageService.getLoggedInUserPermissions() || [];
+    console.log('this.moduleList : ', this.moduleList);
 
     this.moduleList = this.moduleList.filter((module: ModuleResponse) => module.route !== '');
 

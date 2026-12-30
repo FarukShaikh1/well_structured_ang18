@@ -2380,14 +2380,14 @@ textarea {
    ========================================================= */
 
 .app-tabs {
+  overflow-x: auto;
+  overflow-y: none;
+  scrollbar-width: auto;
   display: flex;
   align-items: center;
   gap: 4px;
-
   width: 100%;
-
   border-bottom: 1px solid var(--border-color, #dee2e6);
-
   padding: 0 4px;
 }
 
@@ -3185,6 +3185,9 @@ body.dark-mode .mobile-menu-item svg {
     padding-left: 6px;
     padding-right: 6px;
   }
+  .w-sm-100 {
+    width: 100% !important;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -3383,8 +3386,6 @@ body.dark-mode .mobile-menu-item svg {
   }
 
   .app-tabs {
-    overflow-x: auto;
-    scrollbar-width: thin;
     padding-left: 0;
     padding-right: 0;
   }
