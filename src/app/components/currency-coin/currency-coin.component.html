@@ -53,86 +53,88 @@
     </div>
 
     <!-- Gallery filters -->
-    <div class="row pb-2 mt-2" *ngIf="viewMode === CollectionTabs.GALLERY_VIEW">
-      <!-- Type -->
-      <div class="col-6 col-md-4 col-lg-4">
-        <div class="form-field">
-          <button
-            class="form-select form-control form-control-lg text-dark bg-transparent styled-select scrollable-button text-start"
-            type="button"
-            id="dropdownMenuButton"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            {{ lableForTypeDropDown }}
-          </button>
+    <div class="container-fluid data-fliters">
+      <div class="row pb-2 pt-2 mt-2" *ngIf="viewMode === CollectionTabs.GALLERY_VIEW">
+        <!-- Type -->
+        <div class="col-6 col-md-4 col-lg-4">
+          <div class="form-field">
+            <button
+              class="form-select form-control form-control-lg text-dark bg-transparent styled-select scrollable-button text-start"
+              type="button"
+              id="dropdownMenuButton"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              {{ lableForTypeDropDown }}
+            </button>
 
-          <ul class="dropdown-menu scrollable-dropdown" aria-labelledby="dropdownMenuButton">
-            <li>
-              <div class="form-check">
-                <input
-                  type="checkbox"
-                  class="form-check-input"
-                  id="selectAll"
-                  (change)="toggleAllTypeCheck($event)"
-                  [checked]="typeList.length > 0 && selectedType.length === typeList.length"
-                />
-
-                <label class="form-check-label" for="selectAll"> All </label>
-              </div>
-            </li>
-
-            @for (item of typeList; track item.id) {
+            <ul class="dropdown-menu scrollable-dropdown" aria-labelledby="dropdownMenuButton">
               <li>
                 <div class="form-check">
                   <input
                     type="checkbox"
                     class="form-check-input"
-                    [id]="item.id"
-                    [checked]="selectedType.includes(item.listItemName)"
-                    (change)="toggleTypeCheck($event, item.listItemName)"
+                    id="selectAll"
+                    (change)="toggleAllTypeCheck($event)"
+                    [checked]="typeList.length > 0 && selectedType.length === typeList.length"
                   />
 
-                  <label class="form-check-label" [for]="item.id">
-                    {{ item.listItemDescription }}
-                  </label>
+                  <label class="form-check-label" for="selectAll"> All </label>
                 </div>
               </li>
-            }
-          </ul>
+
+              @for (item of typeList; track item.id) {
+                <li>
+                  <div class="form-check">
+                    <input
+                      type="checkbox"
+                      class="form-check-input"
+                      [id]="item.id"
+                      [checked]="selectedType.includes(item.listItemName)"
+                      (change)="toggleTypeCheck($event, item.listItemName)"
+                    />
+
+                    <label class="form-check-label" [for]="item.id">
+                      {{ item.listItemDescription }}
+                    </label>
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
         </div>
-      </div>
 
-      <!-- Search -->
-      <div class="col-6 col-md-3 col-lg-4">
-        <div>
-          <input
-            type="text"
-            (input)="filterGridSearchText($event)"
-            class="form-control form-control-lg text-dark bg-transparent"
-            placeholder="Type something to filter the records"
-          />
+        <!-- Search -->
+        <div class="col-6 col-md-3 col-lg-4">
+          <div>
+            <input
+              type="text"
+              (input)="filterGridSearchText($event)"
+              class="form-control form-control-lg text-dark bg-transparent"
+              placeholder="Type something to filter the records"
+            />
+          </div>
         </div>
-      </div>
 
-      <!-- Count and Add -->
-      <div class="col-4 col-sm-4 col-md-5 col-lg-4 d-md-inline-flex d-none align-items-end justify-content-end gap-2">
-        @if (viewMode === CollectionTabs.GALLERY_VIEW) {
-          <button type="button" class="grid-action-btn" title="Item count">
-            <span>{{ filteredCoinList.length }} items found</span>
-          </button>
-        }
-        @if (currencyPermissions.add) {
-          <button type="button" class="grid-action-btn" title="Refresh" (click)="reloadData()">
-            <i class="fa fa-refresh"></i>
-            <span>Refresh</span>
-          </button>
+        <!-- Count and Add -->
+        <div class="col-4 col-sm-4 col-md-5 col-lg-4 d-md-inline-flex d-none align-items-end justify-content-end gap-2">
+          @if (viewMode === CollectionTabs.GALLERY_VIEW) {
+            <button type="button" class="grid-action-btn" title="Item count">
+              <span>{{ filteredCoinList.length }} items found</span>
+            </button>
+          }
+          @if (currencyPermissions.add) {
+            <button type="button" class="grid-action-btn" title="Refresh" (click)="reloadData()">
+              <i class="fa fa-refresh"></i>
+              <span>Refresh</span>
+            </button>
 
-          <button type="button" class="grid-action-btn" title="Add" (click)="currencyCoinDetails('')">
-            <i class="fa fa-plus"></i>
-            <span>Add</span>
-          </button>
-        }
+            <button type="button" class="grid-action-btn" title="Add" (click)="currencyCoinDetails('')">
+              <i class="fa fa-plus"></i>
+              <span>Add</span>
+            </button>
+          }
+        </div>
       </div>
     </div>
 

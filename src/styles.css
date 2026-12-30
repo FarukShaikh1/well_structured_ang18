@@ -1787,7 +1787,6 @@ img {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
-  padding: 16px;
 }
 
 .gallery-item {
@@ -3357,7 +3356,6 @@ body.dark-mode .mobile-menu-item svg {
   .gallery-grid {
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 10px;
-    padding: 10px;
   }
 
   .gallery-item.note,
@@ -3515,7 +3513,6 @@ body.dark-mode .mobile-menu-item svg {
   .gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    padding: 8px;
   }
 
   .gallery-item img {
