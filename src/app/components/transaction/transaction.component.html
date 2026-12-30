@@ -133,7 +133,7 @@
       </div>
 
       <!-- Search -->
-      <div class="col-6 col-sm-6 col-md-6 col-lg-2 pt-2">
+      <div class="col-6 col-lg-4 pt-2">
         <svg class="icon-24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M4 4H20L13 13V19L11 20V13L4 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
@@ -147,7 +147,7 @@
         />
       </div>
       @if (activeTab === TransactionTabs.TRANSACTION_SUMMARY) {
-        <div class="col-6 col-sm-6 col-md-6 col-lg-2 pt-2 text-end">
+        <div class="col-6 col-lg-2 pt-2 text-end">
           <button type="button" class="btn btn-outline-info grid-action-btn mt-4" title="Add" (click)="transactionAdjustment()">
             <i class="fa fa-plus"></i>
             <span class="d-sm-block">Adjustment</span>
