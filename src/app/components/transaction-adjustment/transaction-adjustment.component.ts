@@ -167,7 +167,8 @@ export class TransactionAdjustmentComponent implements OnInit {
 
     const availableInHand = Number(accountForm.get('availableInHand')?.value) || 0;
 
-    const adjustmentAmount = availableBalance - availableInHand;
+    const result = availableBalance - availableInHand;
+    const adjustmentAmount = Number(result.toFixed(2));
     accountForm.patchValue({
       adjustmentAmount,
     });
